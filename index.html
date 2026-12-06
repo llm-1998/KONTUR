@@ -2260,7 +2260,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.11 · Beta · 2026-12-06';
+const APP_VERSION = 'v2.12 · Beta · 2026-12-06';
 let qtype = store0('kontur.qtype') || 'shape';
 if(!['shape','flag','cap'].includes(qtype)) qtype='shape';
 { const qx=new URLSearchParams(location.search).get('qx');
@@ -5257,8 +5257,8 @@ function revShow(r){
   if(revAnim()){
     gRevMark(null); gRevRender();
     gRevOpen(rd.t, ()=>{
-      gRevMark(tgt);                                 // das gesuchte Land macht den Anfang
-      rd.seq.forEach((g,i)=>revT.push(setTimeout(()=>{ revStep=i+1; gRevRender(); }, 350+450*i)));
+      revStep=rd.seq.length;                         // Landung: Ziel-Marker und alle Tipps zugleich
+      gRevMark(tgt);
     });
   } else {
     revStep=rd.seq.length;
