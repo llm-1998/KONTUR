@@ -416,6 +416,8 @@
   .overlay.peek .sheet{pointer-events:auto;
     transform:translateY(calc(100% - 68px - var(--sab)));
     box-shadow:0 -8px 30px var(--shadow);cursor:pointer}
+  #overlay .sheet{transform:translateY(var(--osnap,0px))}
+  #overlay.peek .sheet{transform:translateY(calc(100% - 68px - var(--sab) + var(--osnap,0px)))}
   .sheet .badge{font-size:11px;font-weight:800;letter-spacing:.14em}
   .sheet .badge.win{color:var(--green)} .sheet .badge.lose{color:var(--red)}
   .sheet h2{font-size:28px;font-weight:800;margin:6px 0 4px;letter-spacing:-.02em}
@@ -888,8 +890,10 @@
   .fb-ctx{display:block;margin-top:9px;color:var(--ink-soft);font-size:12.5px;line-height:1.55}
   .fb-mini{margin-left:auto;font-size:12px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
   body.fbdim{background:rgb(8,12,16)}   /* iOS-Unterkante im Schleier-Ton, am Geraet gemessen */
-  .fb-detail{position:fixed;inset:0;bottom:-140px;z-index:70;background:rgba(6,10,14,.6);
-    backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:22px 22px 162px}
+  .fb-detail{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:22px}
+  .fb-detail::before{content:'';position:absolute;left:0;right:0;top:-140px;bottom:-140px;z-index:-1;
+    background:rgba(6,10,14,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+    transform:translateY(var(--vsnap,0px))}
   .fb-detail[hidden]{display:none}
   .fb-dcard{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:16px;
     padding:18px;width:100%;max-width:420px;max-height:78dvh;overflow:auto;touch-action:pan-y}
@@ -2304,7 +2308,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.18 · Beta · 2026-12-07';
+const APP_VERSION = 'v2.19 · Beta · 2026-12-07';
 let qtype = store0('kontur.qtype') || 'shape';
 if(!['shape','flag','cap'].includes(qtype)) qtype='shape';
 { const qx=new URLSearchParams(location.search).get('qx');
@@ -3050,7 +3054,7 @@ function showResult(win, animate){
   $('shareBtn').style.display = shareContext ? '' : 'none';
   $('nextBtn').style.display  = mode==='daily' ? 'none' : '';
   $('overlay').classList.remove('peek');
-  $('overlay').classList.add('open'); document.body.classList.add('newsopen');
+  $('overlay').classList.add('open'); document.body.classList.add('newsopen'); ovSnap();
   syncScrollLock();
 }
 function renderBarChart(row, values, labels, colors, compact){
@@ -3086,7 +3090,7 @@ function showTrainDone(){
   lastTrainShare = { counts, mastered: n, total: trainPool.length };
   $('shareBtn').style.display='';
   $('overlay').classList.remove('peek');
-  $('overlay').classList.add('open'); document.body.classList.add('newsopen');
+  $('overlay').classList.add('open'); document.body.classList.add('newsopen'); ovSnap();
   syncScrollLock();
 }
 const isDesktop = matchMedia('(hover: hover)').matches;
@@ -3227,6 +3231,11 @@ function syncScrollLock(){
   const o = $('overlay');
   const lock = o.classList.contains('open') && !o.classList.contains('peek');
   document.body.style.overflow = lock ? 'hidden' : '';
+}
+function ovSnap(){
+  const d=store0('kontur.newssnap')||0;
+  const sh=document.querySelector('#overlay .sheet');
+  if(sh && d>1 && d<120){ sh.style.animation='none'; sh.style.setProperty('--osnap', d+'px'); }
 }
 function closeOverlay(){ $('overlay').classList.remove('open','peek'); document.body.classList.remove('newsopen'); syncScrollLock(); }
 $('resCountry').onclick=()=>{
@@ -3844,12 +3853,15 @@ function openEarth(){
 }
 function fbDimOn(){
   document.body.classList.add('lock','fbdim');
+  const d=store0('kontur.newssnap')||0;                     /* kalibrierter 59er-Wert des Geraets */
+  if(d>1 && d<120) $('fbDetail').style.setProperty('--vsnap', d+'px');
   const c='rgb(8,12,16)';                                  /* Schleier-Ton, am iPhone gemessen */
   document.documentElement.style.background=c;
   document.body.style.background=c;
 }
 function fbDimOff(){
   document.body.classList.remove('lock','fbdim');
+  $('fbDetail').style.removeProperty('--vsnap');
   document.documentElement.style.background='';
   document.body.style.background='';
 }
