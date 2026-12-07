@@ -447,7 +447,7 @@
     background:color-mix(in srgb, var(--card) 72%, transparent);
     backdrop-filter:blur(16px) saturate(1.35);-webkit-backdrop-filter:blur(16px) saturate(1.35)}
   #newsOverlay .badge{margin-bottom:8px}
-  body.newsopen{background:var(--card)}
+  body.newsopen{background:rgb(20,27,33)}   /* Glas-Blatt-Ton, am Geraet gemessen */
   #trainFact{cursor:pointer}
   #moveNote .sheet{padding-bottom:calc(26px + var(--sab))}
   #newsBody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
@@ -887,7 +887,7 @@
   .fb-tile.fb-earth .slot svg{width:16px;height:16px}
   .fb-ctx{display:block;margin-top:9px;color:var(--ink-soft);font-size:12.5px;line-height:1.55}
   .fb-mini{margin-left:auto;font-size:12px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
-  body.fbdim{background:color-mix(in srgb, rgb(6,10,14) 60%, var(--bg))}   /* iOS-Unterkante im Schleier-Ton */
+  body.fbdim{background:rgb(8,12,16)}   /* iOS-Unterkante im Schleier-Ton, am Geraet gemessen */
   .fb-detail{position:fixed;inset:0;bottom:-140px;z-index:70;background:rgba(6,10,14,.6);
     backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:22px 22px 162px}
   .fb-detail[hidden]{display:none}
@@ -2304,7 +2304,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.17 · Beta · 2026-12-07';
+const APP_VERSION = 'v2.18 · Beta · 2026-12-07';
 let qtype = store0('kontur.qtype') || 'shape';
 if(!['shape','flag','cap'].includes(qtype)) qtype='shape';
 { const qx=new URLSearchParams(location.search).get('qx');
@@ -3844,7 +3844,7 @@ function openEarth(){
 }
 function fbDimOn(){
   document.body.classList.add('lock','fbdim');
-  const c='rgb(11,16,20)';                                 /* 60% Schleier ueber --bg, vorgerechnet */
+  const c='rgb(8,12,16)';                                  /* Schleier-Ton, am iPhone gemessen */
   document.documentElement.style.background=c;
   document.body.style.background=c;
 }
