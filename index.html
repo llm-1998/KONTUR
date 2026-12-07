@@ -886,8 +886,8 @@
   .fb-ctx{display:block;margin-top:9px;color:var(--ink-soft);font-size:12.5px;line-height:1.55}
   .fb-mini{margin-left:auto;font-size:12px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
   body.fbdim{background:color-mix(in srgb, rgb(6,10,14) 60%, var(--bg))}   /* iOS-Unterkante im Schleier-Ton */
-  .fb-detail{position:fixed;inset:0;z-index:70;background:rgba(6,10,14,.6);
-    backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:22px}
+  .fb-detail{position:fixed;inset:0;bottom:-140px;z-index:70;background:rgba(6,10,14,.6);
+    backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:22px 22px 162px}
   .fb-detail[hidden]{display:none}
   .fb-dcard{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:16px;
     padding:18px;width:100%;max-width:420px;max-height:78dvh;overflow:auto;touch-action:pan-y}
@@ -2302,7 +2302,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.15 · Beta · 2026-12-07';
+const APP_VERSION = 'v2.16 · Beta · 2026-12-07';
 let qtype = store0('kontur.qtype') || 'shape';
 if(!['shape','flag','cap'].includes(qtype)) qtype='shape';
 { const qx=new URLSearchParams(location.search).get('qx');
