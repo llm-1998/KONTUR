@@ -887,12 +887,18 @@
   .fb-tile.fb-earth .slot svg{width:16px;height:16px}
   .fb-ctx{display:block;margin-top:9px;color:var(--ink-soft);font-size:12.5px;line-height:1.55}
   .fb-mini{margin-left:auto;font-size:12px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+  body.fbdim{background:color-mix(in srgb, rgb(6,10,14) 60%, var(--bg))}   /* iOS-Unterkante im Schleier-Ton */
   .fb-detail{position:fixed;inset:0;z-index:70;background:rgba(6,10,14,.6);
     backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:22px}
   .fb-detail[hidden]{display:none}
   .fb-dcard{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:16px;
     padding:18px;width:100%;max-width:420px;max-height:78dvh;overflow:auto;touch-action:pan-y}
   .fb-dx{position:absolute;top:8px;right:10px;background:none;border:none;color:var(--ink-soft);font-size:16px;cursor:pointer}
+  .fb-swipehint{position:fixed;left:0;right:0;bottom:calc(52px + var(--sab));
+    display:flex;align-items:center;justify-content:center;gap:8px;pointer-events:none;
+    color:var(--ink-soft);font-size:10.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
+    animation:taphint 2s ease-in-out infinite}
+  .fb-swipehint svg{display:block}
   .fb-dhead{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:16px}
   .fb-drow{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;line-height:1.5;padding:9px 0;border-top:1px solid var(--line)}
   .fb-drow svg{flex:none;margin-top:3px}
@@ -1454,6 +1460,7 @@
       <div id="fbDRows"></div>
       <button class="gp-reg" id="fbDGlobe" style="margin-top:14px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg><span data-i18n="fbToGlobe">Auf dem Globus zeigen</span></button>
     </div>
+    <div class="fb-swipehint" id="fbSwipeHint"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span data-i18n="fbSwipe">Wischen</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></div>
   </div>
 </section>
 <section class="screen" id="trainScreen">
@@ -1866,7 +1873,7 @@ const STRINGS = {
     catPop:'Einwohner', catAr:'Fläche', catDens:'Dichte', catMt:'Berg', catRv:'Fluss', catMix:'Gemischt',
     duelSerie:'Serie ∞', duelR10:'10 Runden', duelR20:'20 Runden',
     duelMore:'▲ Mehr', duelLess:'▼ Weniger', duelAgain:'Nochmal', gpFb:'Im Faktenbuch zeigen', fbToGlobe:'Auf dem Globus zeigen', fbEarth:'Erde', fbEarthFact:'Von hier oben ist keine einzige der 233 Grenzen zu sehen. Raumfahrer beschreiben bei diesem Anblick ein tiefes Gemeinschaftsgefühl mit allen Menschen dort unten: den Overview-Effekt.', fbEarthCtx:'Seinen Namen erhielt das Phänomen 1987 vom Raumfahrt-Philosophen Frank White, der dafür Dutzende Astronauten interviewte. Viele berichteten dasselbe: Aus der Umlaufbahn wirkt die Erde wie ein einziger, zerbrechlicher Organismus, und Grenzen verlieren ihre Selbstverständlichkeit. Apollo-14-Astronaut Edgar Mitchell beschrieb ein schlagartiges Gefühl weltumspannenden Bewusstseins, und Kosmonaut Juri Gagarin bat schon 1961 darum, die Schönheit dieses Planeten zu bewahren statt sie zu zerstören.<br><br>Die Psychologie zählt das Erlebnis heute zur Ehrfurchts-Forschung: Wer etwas so Überwältigendes sieht, spürt das eigene Ich zurücktreten und die Verbundenheit mit dem großen Ganzen wachsen.',
-    mpWaitHost:'Warten auf den Start …', mpStart:'Partie starten', revTarget:'Gesucht', revAnim:'Animationen', mpStand:'DEIN PUNKTESTAND', mpGameLbl:'SPIELMODUS', mpGameClassic:'Klassisch', mpGameDuel:'Duell', mpDuelCat:'KATEGORIE', mpDuelN:'RUNDEN', mpDuelDs:'ZWISCHENSTAND', mpDuelSd:'SUDDEN DEATH', mpDuelOn:'An', mpDuelOff:'Aus', mpDuelDsHint:'Zeigt den Punktestand nach jeder Runde.', mpDuelSdHint:'Bei Gleichstand entscheiden Extra-Runden.', mpDuelPool:'Länder mit Daten in dieser Kategorie', mpDuelNoPool:'Zu wenige Länder mit Daten – andere Kategorie wählen', mpStandAll:'ZWISCHENSTAND', mpSdChip:'SUDDEN DEATH', mpNewRound:'Neue Runde', mpReqAsk:'Neue Runde anfragen', mpReqSent:'Anfrage gesendet ✓', mpReqFrom:(n)=>`${n} möchte eine neue Runde`, mpReqYes:'Starten', mpReqNo:'Ablehnen', mpRoundD:(a,b)=>`RUNDE ${a} / ${b}`, mpDuelRecap:'RUNDEN-CHRONIK', mpDuelAn:'AUTO-WEITER', mpDuelAnHint:'Nach dem Aufdecken startet die nächste Runde automatisch nach 3 Sekunden.', mpAutoIn:(s)=>`Weiter in ${s} …`, mpColHint:'Wähle deine Spieler-Farbe.', mpColApply:'Diese Farbe übernehmen',
+    mpWaitHost:'Warten auf den Start …', mpStart:'Partie starten', fbSwipe:'Wischen', revTarget:'Gesucht', revAnim:'Animationen', mpStand:'DEIN PUNKTESTAND', mpGameLbl:'SPIELMODUS', mpGameClassic:'Klassisch', mpGameDuel:'Duell', mpDuelCat:'KATEGORIE', mpDuelN:'RUNDEN', mpDuelDs:'ZWISCHENSTAND', mpDuelSd:'SUDDEN DEATH', mpDuelOn:'An', mpDuelOff:'Aus', mpDuelDsHint:'Zeigt den Punktestand nach jeder Runde.', mpDuelSdHint:'Bei Gleichstand entscheiden Extra-Runden.', mpDuelPool:'Länder mit Daten in dieser Kategorie', mpDuelNoPool:'Zu wenige Länder mit Daten – andere Kategorie wählen', mpStandAll:'ZWISCHENSTAND', mpSdChip:'SUDDEN DEATH', mpNewRound:'Neue Runde', mpReqAsk:'Neue Runde anfragen', mpReqSent:'Anfrage gesendet ✓', mpReqFrom:(n)=>`${n} möchte eine neue Runde`, mpReqYes:'Starten', mpReqNo:'Ablehnen', mpRoundD:(a,b)=>`RUNDE ${a} / ${b}`, mpDuelRecap:'RUNDEN-CHRONIK', mpDuelAn:'AUTO-WEITER', mpDuelAnHint:'Nach dem Aufdecken startet die nächste Runde automatisch nach 3 Sekunden.', mpAutoIn:(s)=>`Weiter in ${s} …`, mpColHint:'Wähle deine Spieler-Farbe.', mpColApply:'Diese Farbe übernehmen',
     mpNeedName:'Bitte gib zuerst einen Namen ein', mpNeed2:'Mindestens 2 Spieler nötig',
     mpErrNo:'Raum nicht gefunden – Code prüfen', mpErrFull:'Der Raum ist voll (max. 4 Spieler)',
     mpErrStarted:'Diese Partie läuft bereits', mpConn:'Verbinde …',
@@ -2037,7 +2044,7 @@ const STRINGS = {
     catPop:'Population', catAr:'Area', catDens:'Density', catMt:'Peak', catRv:'River', catMix:'Mixed',
     duelSerie:'Streak ∞', duelR10:'10 rounds', duelR20:'20 rounds',
     duelMore:'▲ More', duelLess:'▼ Less', duelAgain:'Play again', gpFb:'Show in fact book', fbToGlobe:'Show on the globe', fbEarth:'Earth', fbEarthFact:'From up here, not a single one of the 233 borders can be seen. Looking at Earth like this, space travelers describe a deep sense of community with everyone below: the overview effect.', fbEarthCtx:'The phenomenon was named in 1987 by space philosopher Frank White, who interviewed dozens of astronauts for his research. Many reported the same thing: from orbit, Earth appears as a single fragile organism, and borders lose their self-evidence. Apollo 14 astronaut Edgar Mitchell described a sudden sense of global consciousness, and cosmonaut Yuri Gagarin asked as early as 1961 that the beauty of this planet be preserved, not destroyed.<br><br>Psychology today counts the experience as part of awe research: seeing something this overwhelming lets the self step back and deepens the bond with the greater whole.',
-    mpWaitHost:'Waiting for the start …', mpStart:'Start match', revTarget:'Target', revAnim:'Animations', mpStand:'YOUR SCORE', mpGameLbl:'GAME MODE', mpGameClassic:'Classic', mpGameDuel:'Duel', mpDuelCat:'CATEGORY', mpDuelN:'ROUNDS', mpDuelDs:'LIVE STANDINGS', mpDuelSd:'SUDDEN DEATH', mpDuelOn:'On', mpDuelOff:'Off', mpDuelDsHint:'Shows the standings after every round.', mpDuelSdHint:'A tie is decided by extra rounds.', mpDuelPool:'countries with data in this category', mpDuelNoPool:'Not enough countries with data – pick another category', mpStandAll:'STANDINGS', mpSdChip:'SUDDEN DEATH', mpNewRound:'New round', mpReqAsk:'Request new round', mpReqSent:'Request sent ✓', mpReqFrom:(n)=>`${n} wants a new round`, mpReqYes:'Start', mpReqNo:'Decline', mpRoundD:(a,b)=>`ROUND ${a} / ${b}`, mpDuelRecap:'ROUND RECAP', mpDuelAn:'AUTO-ADVANCE', mpDuelAnHint:'After the reveal, the next round starts automatically after 3 seconds.', mpAutoIn:(s)=>`Next in ${s} …`, mpColHint:'Choose your player colour.', mpColApply:'Use this colour',
+    mpWaitHost:'Waiting for the start …', mpStart:'Start match', fbSwipe:'Swipe', revTarget:'Target', revAnim:'Animations', mpStand:'YOUR SCORE', mpGameLbl:'GAME MODE', mpGameClassic:'Classic', mpGameDuel:'Duel', mpDuelCat:'CATEGORY', mpDuelN:'ROUNDS', mpDuelDs:'LIVE STANDINGS', mpDuelSd:'SUDDEN DEATH', mpDuelOn:'On', mpDuelOff:'Off', mpDuelDsHint:'Shows the standings after every round.', mpDuelSdHint:'A tie is decided by extra rounds.', mpDuelPool:'countries with data in this category', mpDuelNoPool:'Not enough countries with data – pick another category', mpStandAll:'STANDINGS', mpSdChip:'SUDDEN DEATH', mpNewRound:'New round', mpReqAsk:'Request new round', mpReqSent:'Request sent ✓', mpReqFrom:(n)=>`${n} wants a new round`, mpReqYes:'Start', mpReqNo:'Decline', mpRoundD:(a,b)=>`ROUND ${a} / ${b}`, mpDuelRecap:'ROUND RECAP', mpDuelAn:'AUTO-ADVANCE', mpDuelAnHint:'After the reveal, the next round starts automatically after 3 seconds.', mpAutoIn:(s)=>`Next in ${s} …`, mpColHint:'Choose your player colour.', mpColApply:'Use this colour',
     mpNeedName:'Please enter a name first', mpNeed2:'At least 2 players needed',
     mpErrNo:'Room not found – check the code', mpErrFull:'The room is full (max. 4 players)',
     mpErrStarted:'This match is already running', mpConn:'Connecting …',
@@ -2297,7 +2304,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.13 · Beta · 2026-12-06';
+const APP_VERSION = 'v2.14 · Beta · 2026-12-07';
 let qtype = store0('kontur.qtype') || 'shape';
 if(!['shape','flag','cap'].includes(qtype)) qtype='shape';
 { const qx=new URLSearchParams(location.search).get('qx');
@@ -2672,6 +2679,7 @@ function show(screen){
   $('homeBtn').style.display    = screen===startScreen?'none':'';
   { const tp=$('gTrainPill'); if(tp && screen!==globeScreen){ tp.style.display='none'; globeScreen.classList.remove('fromtrain'); } }
   if(screen!==mpScreen && window.__revDocked && window.gRevStop) gRevStop();
+  if(screen===fbScreen) window.fbHintDone=false;
   $('edgeStrip').style.display  = (screen===registerScreen||screen===globeScreen||screen===fbScreen||screen===dbScreen||screen===glossScreen||screen===frScreen||screen===lbScreen)?'':'none';
   $('dbBack').style.display = (screen===dbScreen && window.dbReturnA2) ? 'flex' : 'none';
   document.body.classList.toggle('glasshead', screen===glossScreen);
@@ -3817,7 +3825,10 @@ function openFbDetail(c){
     div.innerHTML=(open?FB_IC[k]:FB_LOCK)+`<span>${open && f ? f[langIdx] : t('fbLocked')}</span>`;
     rows.appendChild(div);
   });
-  $('fbDetail').hidden=false; document.body.classList.add('lock');
+  { const h=$('fbSwipeHint');
+    if(window.fbHintDone) h.style.display='none';
+    else { h.style.display=''; h.style.transition=''; h.style.opacity=''; } }
+  $('fbDetail').hidden=false; document.body.classList.add('lock','fbdim');
 }
 function openEarth(){
   fbDcur='earth';
@@ -3828,14 +3839,15 @@ function openEarth(){
   const div=document.createElement('div'); div.className='fb-drow';
   div.innerHTML=FB_HEART+`<span>${t('fbEarthFact')}<span class="fb-ctx">${t('fbEarthCtx')}</span></span>`;
   rows.appendChild(div);
-  $('fbDetail').hidden=false; document.body.classList.add('lock');
+  $('fbSwipeHint').style.display='none';
+  $('fbDetail').hidden=false; document.body.classList.add('lock','fbdim');
 }
 $('fbDGlobe').onclick=()=>{
-  const c=fbDcur; $('fbDetail').hidden=true; fbDcur=null; document.body.classList.remove('lock');
+  const c=fbDcur; $('fbDetail').hidden=true; fbDcur=null; document.body.classList.remove('lock','fbdim');
   if(c && c.a2 && window.globeShow) globeShow(c.a2);
 };
-$('fbDx').onclick=()=>{ $('fbDetail').hidden=true; fbDcur=null; document.body.classList.remove('lock'); };
-$('fbDetail').addEventListener('click', e=>{ if(window.fbSwiped && Date.now()-window.fbSwiped<600){ window.fbSwiped=0; return; } if(e.target===$('fbDetail')){ $('fbDetail').hidden=true; fbDcur=null; document.body.classList.remove('lock'); } });
+$('fbDx').onclick=()=>{ $('fbDetail').hidden=true; fbDcur=null; document.body.classList.remove('lock','fbdim'); };
+$('fbDetail').addEventListener('click', e=>{ if(window.fbSwiped && Date.now()-window.fbSwiped<600){ window.fbSwiped=0; return; } if(e.target===$('fbDetail')){ $('fbDetail').hidden=true; fbDcur=null; document.body.classList.remove('lock','fbdim'); } });
 function fbNeighbor(dir){
   if(!fbDcur || fbDcur==='earth' || !window.fbOrder) return null;
   const i=fbOrder.indexOf(fbDcur.a2);
@@ -3868,6 +3880,7 @@ function fbNeighbor(dir){
     const nb = Math.abs(dx)>w/2 ? fbNeighbor(dx<0 ? 1 : -1) : null;
     card.style.transition='transform .22s ease';
     if(nb){
+      fbLearn();
       const out = dx<0 ? -(w+40) : (w+40);
       card.style.transform='translateX('+out+'px)';
       setTimeout(()=>{
@@ -3884,6 +3897,58 @@ function fbNeighbor(dir){
     }
     dx=0; drag=0;
   }, {passive:true});
+
+  function fbLearn(){                                      /* erster Wisch dieses Besuchs gelernt */
+    if(window.fbHintDone) return;
+    window.fbHintDone=true;
+    const h=$('fbSwipeHint');
+    h.style.transition='opacity .6s ease'; h.style.opacity='0';
+    setTimeout(()=>{ h.style.display='none'; }, 650);
+  }
+  function fbFlip(dir){                                    /* dir 1 = weiter, -1 = zurueck */
+    const nb=fbNeighbor(dir); if(!nb) return;
+    fbLearn();
+    window.fbSwiped=Date.now();
+    const w=card.offsetWidth, out = dir===1 ? -(w+40) : (w+40);
+    card.style.transition='transform .22s ease';
+    card.style.transform='translateX('+out+'px)';
+    setTimeout(()=>{
+      openFbDetail(nb);
+      card.scrollTop=0;
+      card.style.transition='none';
+      card.style.transform='translateX('+(-out)+'px)';
+      void card.offsetWidth;
+      card.style.transition='transform .22s ease';
+      card.style.transform='';
+    }, 220);
+  }
+  /* Maus-Ziehen am Laptop: gleiche Geste, kein Text-Markieren */
+  let mdown=0, mx=0, mdx=0;
+  zone.addEventListener('mousedown', e=>{
+    if(!fbDcur || fbDcur==='earth') return;
+    if(e.target.closest('button')) return;
+    mdown=1; mx=e.clientX; mdx=0;
+    card.style.transition='none';
+    e.preventDefault();
+  });
+  document.addEventListener('mousemove', e=>{
+    if(!mdown) return;
+    mdx=(e.clientX-mx)*GAIN;
+    card.style.transform='translateX('+mdx+'px)';
+  });
+  document.addEventListener('mouseup', ()=>{
+    if(!mdown) return; mdown=0;
+    const w=card.offsetWidth;
+    if(Math.abs(mdx)>w/2){ window.fbSwiped=Date.now(); fbFlip(mdx<0 ? 1 : -1); }
+    else { card.style.transition='transform .22s ease'; card.style.transform=''; }
+    mdx=0;
+  });
+  /* Pfeiltasten blaettern mit */
+  document.addEventListener('keydown', e=>{
+    if($('fbDetail').hidden || !fbDcur || fbDcur==='earth') return;
+    if(e.key==='ArrowRight'){ e.preventDefault(); fbFlip(1); }
+    if(e.key==='ArrowLeft'){ e.preventDefault(); fbFlip(-1); }
+  });
 }
 $('fbSearch').addEventListener('input', buildFB);
 function openFB(){ buildFB(); show(fbScreen); }
