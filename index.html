@@ -397,7 +397,9 @@
   /* ---------- Result ---------- */
   .overlay{position:fixed;inset:0;background:var(--scrim);display:none;align-items:flex-end;justify-content:center;z-index:20}
   .overlay.open{display:flex}
-  .sheet{width:100%;max-width:440px;background:var(--card);border-radius:26px 26px 0 0;padding:26px 22px 30px;
+  .sheet{width:100%;max-width:440px;border-radius:26px 26px 0 0;padding:26px 22px 30px;
+    background:color-mix(in srgb, var(--card) 72%, transparent);
+    backdrop-filter:blur(16px) saturate(1.35);-webkit-backdrop-filter:blur(16px) saturate(1.35);
     animation:up .35s cubic-bezier(.2,.8,.2,1)}
   #settingsOverlay .sheet{background:color-mix(in srgb, var(--card) 72%, transparent);
     backdrop-filter:blur(16px) saturate(1.35);-webkit-backdrop-filter:blur(16px) saturate(1.35);
@@ -2302,7 +2304,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.16 · Beta · 2026-12-07';
+const APP_VERSION = 'v2.17 · Beta · 2026-12-07';
 let qtype = store0('kontur.qtype') || 'shape';
 if(!['shape','flag','cap'].includes(qtype)) qtype='shape';
 { const qx=new URLSearchParams(location.search).get('qx');
@@ -3048,7 +3050,7 @@ function showResult(win, animate){
   $('shareBtn').style.display = shareContext ? '' : 'none';
   $('nextBtn').style.display  = mode==='daily' ? 'none' : '';
   $('overlay').classList.remove('peek');
-  $('overlay').classList.add('open');
+  $('overlay').classList.add('open'); document.body.classList.add('newsopen');
   syncScrollLock();
 }
 function renderBarChart(row, values, labels, colors, compact){
@@ -3084,7 +3086,7 @@ function showTrainDone(){
   lastTrainShare = { counts, mastered: n, total: trainPool.length };
   $('shareBtn').style.display='';
   $('overlay').classList.remove('peek');
-  $('overlay').classList.add('open');
+  $('overlay').classList.add('open'); document.body.classList.add('newsopen');
   syncScrollLock();
 }
 const isDesktop = matchMedia('(hover: hover)').matches;
@@ -3226,7 +3228,7 @@ function syncScrollLock(){
   const lock = o.classList.contains('open') && !o.classList.contains('peek');
   document.body.style.overflow = lock ? 'hidden' : '';
 }
-function closeOverlay(){ $('overlay').classList.remove('open','peek'); syncScrollLock(); }
+function closeOverlay(){ $('overlay').classList.remove('open','peek'); document.body.classList.remove('newsopen'); syncScrollLock(); }
 $('resCountry').onclick=()=>{
   const c=target;
   closeOverlay();
