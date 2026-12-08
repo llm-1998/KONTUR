@@ -591,6 +591,9 @@
   .tbar.zero{opacity:.22}
   /* ---------- Hinweise ---------- */
   .hints{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  body.kbfix .board .silhouette{max-height:208px}
+  body.kbfix .board .silhouette svg{max-height:196px}
+  body.kbfix .hints{margin-top:6px}
   .hint{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;
     border:1px solid var(--line);border-radius:99px;padding:7px 12px;background:var(--card);
     color:var(--ink-soft);transition:background .3s ease}
@@ -2309,7 +2312,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.31 · Beta · 2026-12-07';
+const APP_VERSION = 'v2.25 · Beta · 2026-12-08';
 let qtype = store0('kontur.qtype') || 'shape';
 if(!['shape','flag','cap'].includes(qtype)) qtype='shape';
 { const qx=new URLSearchParams(location.search).get('qx');
@@ -4385,6 +4388,27 @@ function newsRender(){
 }
 /* Selbstkalibrierung gegen den iOS-Schwebefehler des Unten-Blatts:
    beim Oeffnen den gemerkten Wert sofort anwenden, danach am sichtbaren Blatt nachmessen und merken. */
+// Fokus-Modus: Suchobjekt + Eingabe ueber der Tastatur halten
+(function(){
+  const vv = window.visualViewport;
+  if(!vv) return;
+  const wrap = document.querySelector('#gameScreen .inputwrap');
+  let focusEl = null;
+  function kbApply(){
+    const kb = window.innerHeight - vv.height - vv.offsetTop;
+    const on = !!focusEl && kb > 120;
+    document.body.classList.toggle('kbfix', on);
+    if(wrap) wrap.style.transform = (on && focusEl && focusEl.id==='guessInput') ? ('translate(-50%, ' + (-kb) + 'px)') : '';
+    if(on && window.scrollY !== 0) window.scrollTo(0, 0);
+  }
+  ['guessInput','mpInput'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.addEventListener('focus', ()=>{ focusEl=el; [60,250,500,800].forEach(t=>setTimeout(kbApply,t)); });
+    el.addEventListener('blur', ()=>{ focusEl=null; setTimeout(kbApply,60); });
+  });
+  vv.addEventListener('resize', kbApply);
+})();
 function sheetSnapApply(sh){
   if(!sh) return;
   const d = store0('kontur.newssnap')||0;
