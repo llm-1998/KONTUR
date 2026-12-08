@@ -591,11 +591,12 @@
   .tbar.zero{opacity:.22}
   /* ---------- Hinweise ---------- */
   .hints{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-  body.kbfix .board .silhouette{max-height:208px}
-  body.kbfix .board .silhouette svg{max-height:196px}
+  body.kbfix .board .silhouette{max-height:200px;margin-top:24px}
+  body.kbfix .board .silhouette svg{max-height:168px}
+  body.kbfix .board .qflag-img{max-height:154px}
   body.kbfix .hints{margin-top:6px}
-  body.kbfix #gameScreen .inputwrap{padding:10px 18px 12px}
-  body.kbfix .suggest{top:calc(100% - 2px);bottom:auto;max-height:150px}
+  body.kbfix #gameScreen .inputwrap{padding:10px 18px 12px;transition:top .22s ease}
+  body.kbfix .suggest{max-height:126px}
   .hint{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;
     border:1px solid var(--line);border-radius:99px;padding:7px 12px;background:var(--card);
     color:var(--ink-soft);transition:background .3s ease}
@@ -2314,7 +2315,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.26 · Beta · 2026-12-08';
+const APP_VERSION = 'v2.27 · Beta · 2026-12-08';
 let qtype = store0('kontur.qtype') || 'shape';
 if(!['shape','flag','cap'].includes(qtype)) qtype='shape';
 { const qx=new URLSearchParams(location.search).get('qx');
@@ -4395,20 +4396,32 @@ function newsRender(){
   const wrap = document.querySelector('#gameScreen .inputwrap');
   const coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   let active = null;
+  function kbTopMin(){
+    const h = document.getElementById('hints');
+    const b = document.querySelector('#gameScreen .board');
+    let y = 300;
+    if(b) y = b.getBoundingClientRect().bottom;
+    if(h && h.offsetHeight) y = Math.max(y, h.getBoundingClientRect().bottom);
+    return Math.round(y + 8);
+  }
   function kbOn(el){
     if(!coarse) return;
     active = el;
     document.body.classList.add('kbfix');
     if(el.id==='guessInput' && wrap){
-      const h = document.getElementById('hints');
-      const b = document.querySelector('#gameScreen .board');
-      let y = 300;
-      if(b) y = b.getBoundingClientRect().bottom;
-      if(h && h.offsetHeight) y = Math.max(y, h.getBoundingClientRect().bottom);
-      wrap.style.top = Math.round(y + 8) + 'px';
+      wrap.style.top = kbTopMin() + 'px';
       wrap.style.bottom = 'auto';
     }
     window.scrollTo(0, 0);
+    [250,500,900].forEach(t=>setTimeout(kbPlace, t));
+  }
+  function kbPlace(){
+    if(!active || active.id!=='guessInput' || !wrap || !window.visualViewport) return;
+    const vv = window.visualViewport;
+    const kb = window.innerHeight - vv.height - vv.offsetTop;
+    if(kb < 120) return;
+    const avail = vv.height + vv.offsetTop;
+    wrap.style.top = Math.max(kbTopMin(), Math.round(avail - wrap.offsetHeight - 6)) + 'px';
   }
   function kbOff(){
     active = null;
@@ -4422,7 +4435,11 @@ function newsRender(){
     el.addEventListener('blur', ()=>setTimeout(()=>{ if(document.activeElement!==el) kbOff(); }, 80));
   });
   if(window.visualViewport){
-    visualViewport.addEventListener('resize', ()=>{ if(active && window.scrollY!==0) window.scrollTo(0,0); });
+    visualViewport.addEventListener('resize', ()=>{
+      if(!active) return;
+      if(window.scrollY!==0) window.scrollTo(0,0);
+      kbPlace();
+    });
   }
 })();
 function sheetSnapApply(sh){
