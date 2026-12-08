@@ -594,6 +594,8 @@
   body.kbfix .board .silhouette{max-height:208px}
   body.kbfix .board .silhouette svg{max-height:196px}
   body.kbfix .hints{margin-top:6px}
+  body.kbfix #gameScreen .inputwrap{padding:10px 18px 12px}
+  body.kbfix .suggest{top:calc(100% - 2px);bottom:auto;max-height:150px}
   .hint{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;
     border:1px solid var(--line);border-radius:99px;padding:7px 12px;background:var(--card);
     color:var(--ink-soft);transition:background .3s ease}
@@ -2312,7 +2314,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.25 · Beta · 2026-12-08';
+const APP_VERSION = 'v2.26 · Beta · 2026-12-08';
 let qtype = store0('kontur.qtype') || 'shape';
 if(!['shape','flag','cap'].includes(qtype)) qtype='shape';
 { const qx=new URLSearchParams(location.search).get('qx');
@@ -4388,26 +4390,40 @@ function newsRender(){
 }
 /* Selbstkalibrierung gegen den iOS-Schwebefehler des Unten-Blatts:
    beim Oeffnen den gemerkten Wert sofort anwenden, danach am sichtbaren Blatt nachmessen und merken. */
-// Fokus-Modus: Suchobjekt + Eingabe ueber der Tastatur halten
+// Fokus-Modus: Eingabe springt beim Fokus nach oben unter die Tipps -> iOS hat keinen Grund zu scrollen
 (function(){
-  const vv = window.visualViewport;
-  if(!vv) return;
   const wrap = document.querySelector('#gameScreen .inputwrap');
-  let focusEl = null;
-  function kbApply(){
-    const kb = window.innerHeight - vv.height - vv.offsetTop;
-    const on = !!focusEl && kb > 120;
-    document.body.classList.toggle('kbfix', on);
-    if(wrap) wrap.style.transform = (on && focusEl && focusEl.id==='guessInput') ? ('translate(-50%, ' + (-kb) + 'px)') : '';
-    if(on && window.scrollY !== 0) window.scrollTo(0, 0);
+  const coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
+  let active = null;
+  function kbOn(el){
+    if(!coarse) return;
+    active = el;
+    document.body.classList.add('kbfix');
+    if(el.id==='guessInput' && wrap){
+      const h = document.getElementById('hints');
+      const b = document.querySelector('#gameScreen .board');
+      let y = 300;
+      if(b) y = b.getBoundingClientRect().bottom;
+      if(h && h.offsetHeight) y = Math.max(y, h.getBoundingClientRect().bottom);
+      wrap.style.top = Math.round(y + 8) + 'px';
+      wrap.style.bottom = 'auto';
+    }
+    window.scrollTo(0, 0);
+  }
+  function kbOff(){
+    active = null;
+    document.body.classList.remove('kbfix');
+    if(wrap){ wrap.style.top=''; wrap.style.bottom=''; }
   }
   ['guessInput','mpInput'].forEach(id=>{
     const el = document.getElementById(id);
     if(!el) return;
-    el.addEventListener('focus', ()=>{ focusEl=el; [60,250,500,800].forEach(t=>setTimeout(kbApply,t)); });
-    el.addEventListener('blur', ()=>{ focusEl=null; setTimeout(kbApply,60); });
+    el.addEventListener('focus', ()=>kbOn(el));
+    el.addEventListener('blur', ()=>setTimeout(()=>{ if(document.activeElement!==el) kbOff(); }, 80));
   });
-  vv.addEventListener('resize', kbApply);
+  if(window.visualViewport){
+    visualViewport.addEventListener('resize', ()=>{ if(active && window.scrollY!==0) window.scrollTo(0,0); });
+  }
 })();
 function sheetSnapApply(sh){
   if(!sh) return;
