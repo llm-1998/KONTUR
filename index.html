@@ -657,6 +657,10 @@
   .flag-lb img{width:min(92vw,560px);height:auto;max-height:62vh;object-fit:contain;border-radius:10px;
     filter:drop-shadow(0 14px 40px rgba(0,0,0,.6));
     transform-origin:center center;will-change:transform;user-select:none;-webkit-user-drag:none}
+  .lb-vec{width:min(92vw,560px);height:62vh;touch-action:none;user-select:none;-webkit-user-select:none;
+    filter:drop-shadow(0 14px 40px rgba(0,0,0,.6))}
+  .lb-vec[hidden]{display:none}
+  .lb-vec svg{width:100%;height:100%;display:block;touch-action:none}
   .flag-lb-x{position:absolute;top:calc(14px + var(--sat));right:16px;z-index:2;
     background:rgba(255,255,255,.12);border:none;color:#fff;font-size:17px;font-weight:700;
     width:38px;height:38px;border-radius:50%;cursor:pointer}
@@ -992,6 +996,14 @@
   button,[tabindex],input{scroll-margin-top:calc(72px + var(--sat));scroll-margin-bottom:calc(96px + var(--sab))}
   #frPill,#mpPill{background:color-mix(in srgb, var(--card) 72%, transparent);
     backdrop-filter:blur(14px) saturate(1.35);-webkit-backdrop-filter:blur(14px) saturate(1.35)}
+  .toast{background:color-mix(in srgb, var(--card) 72%, transparent);color:var(--ink);
+    border:1px solid var(--line);box-shadow:0 8px 26px var(--shadow);
+    backdrop-filter:blur(14px) saturate(1.35);-webkit-backdrop-filter:blur(14px) saturate(1.35)}
+  .offline-bar{background:color-mix(in srgb, #3a2f16 76%, transparent);
+    backdrop-filter:blur(14px) saturate(1.35);-webkit-backdrop-filter:blur(14px) saturate(1.35)}
+  #gTrainPill{background:color-mix(in srgb, var(--card) 72%, transparent);color:var(--ink);
+    border:1px solid var(--line);
+    backdrop-filter:blur(14px) saturate(1.35);-webkit-backdrop-filter:blur(14px) saturate(1.35)}
 </style>
 </head>
 <body>
@@ -1004,7 +1016,7 @@
 <button id="dbBack" style="display:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-i18n="dbBackReg">Zurück zum Register</span></button>
 <div class="flag-lb" id="flagLb" hidden>
   <button class="flag-lb-x" id="flagLbX" aria-label="Schließen">✕</button>
-  <div class="flag-zoom" id="flagZoom"><img id="flagLbImg" alt="Flagge" draggable="false"><div id="lbCapDot" hidden></div><span class="qflag-emoji" id="flagLbEmoji" hidden></span></div>
+  <div class="flag-zoom" id="flagZoom"><div class="lb-vec" id="lbVecHost" hidden></div><img id="flagLbImg" alt="Flagge" draggable="false"><div id="lbCapDot" hidden></div><span class="qflag-emoji" id="flagLbEmoji" hidden></span></div>
   <div class="flag-lb-name" id="flagLbName"></div>
   <div class="flag-lb-hint" data-i18n="flagLbHint">Zwei Finger zum Zoomen · Tippen zum Schließen</div>
 </div>
@@ -1909,7 +1921,7 @@ const STRINGS = {
     mpIntro:'Spielt gleichzeitig auf euren eigenen Geräten: gleiche Länder für alle, die Tipps werden erst nach der Runde aufgedeckt, Punkte gibt es nach Nähe. Region, Schwierigkeit und Rundenzahl legt der Host in der Lobby fest.',
     mpNameLbl:'DEIN NAME', mpNamePh:'Name eingeben …', mpCreate:'Runde erstellen',
     mpJoinLbl:'ODER MIT CODE BEITRETEN', mpJoin:'Beitreten', mpCodeLbl:'RAUM-CODE',
-    mpShare:'Teilen', mpCopy:'Link kopieren', mpCopyFail:'Kopieren nicht möglich – Code oben nutzen', mpPlayers:'SPIELER', mpRounds:'LÄNDER PRO PARTIE', mpTimerT:'TIMER PRO RUNDE', mpTimerOff:'Aus', mpNoTip:'Kein Tipp', mpInvFr:'Freunde einladen', mpInvSend:'Einladen', mpInvSent:'Gesendet', mpInvFail:'Fehler – nochmal', mpPillS:'lädt dich zum Mehrspieler ein', fbLbl:'SAMMLUNG', fbOpen:'Faktenbuch', fbT:'FAKTENBUCH', fbSearchPh:'Faktenbuch durchsuchen …', fbLocked:'Noch nicht freigeschaltet', dbOpen:'Datenbank', dbT:'DATENBANK', dbSearchPh:'Datenbank durchsuchen …', dbArea:'Fläche (km²)', dbDens:'Einw./km²', dbGov:'Regierungsform', dbMt:'Höchster Berg', dbMtH:'Höhe (m)', dbRv:'Längster Fluss', dbRvL:'Länge (km)', dbLang:'Amtssprache(n)', dbCur:'Währung', dbCode:'Währungscode', fxNote:'Wechselkurse: Tageswerte vom {d}, geladen bei Internetverbindung · Fluss: Gesamtlänge des prägenden Hauptstroms', fxNoteOff:'Wechselkurse: noch keine geladen (Internet nötig)', betaNote:'Beta-Version: Fehler können auftreten.', newsT:'NEUIGKEITEN', newsOk:'Alles klar', newsList:[{v:'v2.28', d:'09.12.2026', t:'Schärfere Konturen, Volume 2', it:[['Feinvermessung:','Der Wind stand gut, sodass wir uns die Inselstaaten genauer anschauen und vermessen konnten – 13 Atoll-Nationen von den Malediven bis Palau zeigen jetzt echte Inselformen in Globus-Qualität.'],['Küstenblick:','Zoome beim Spielen in die Umrisse, um dir einen besseren Küstenblick zu verschaffen. Der Hauptstadt-Punkt bleibt dabei dezent und wächst nicht mehr mit.']]},{v:'v2.24', d:'07.12.2026', t:'Schärfere Konturen', it:[['Welttournee:','Über 50 Länderumrisse neu vermessen – von Südafrika mit Lesotho-Loch bis zur Malediven-Atollkette. Und der Globus zeigt beim Heranzoomen jetzt auch die kleinsten Inselstaaten.'],['Neue Namen:','Osttimor heißt jetzt offiziell Timor-Leste, die Pitcairninseln kurz Pitcairn.']]},{v:'v2.13', d:'07.12.2026', t:'Tastatur an Bord', it:[['Schone die Maus:','Nun ist ein bequemes Spielen mit der Tastatur möglich.'],['Feinschliff:','Pfeile und Himmelsrichtungen statt Emojis in der Tippübersicht, dazu ein ruhigerer Partie-Rückblick.']]},{v:'v2.08', d:'04.12.2026', t:'Der Partie-Rückblick', it:[['Partie-Rückblick auf dem Globus:','Nach jeder Mehrspieler-Partie zeigt die Siegerehrung alle Tipps auf dem Globus, Runde für Runde.']]},{v:'v2.03', d:'24.11.2026', t:'Glas, Globus und Gesten', it:[['Milchglas-Design:','Kopfzeile und Leisten sind jetzt gläsern – der Inhalt schimmert beim Scrollen weich hindurch.'],['Training trifft Globus:','Nach richtigem Tipp bringt dich das blaue Globus-Symbol direkt zum Land, die Pille unten bringt dich zurück ins Training.'],['Faktenbuch blättern:','Wische im Länder-Detail nach links oder rechts zum nächsten Land.'],['Fakt wegtippen:','Im Training die Fakt-Karte antippen, um den ganzen Umriss zu sehen.']]},{v:'v2.02', d:'22.11.2026', t:'KONTUR wird sozial', it:[['Online-Konto:','Registriere dich mit E-Mail und spiele auf allen Geräten weiter – dein Lernstand synchronisiert automatisch.'],['Freunde:','Suche Spieler, sende Anfragen oder lade Freunde per Einladungslink ein.'],['Mehrspieler-Einladungen:','Hole Freunde direkt in deinen Raum, die Einladung landet als Pille am oberen Bildschirmrand.'],['Leaderboard:','Vergleiche Punkte, Serien und Fakten, mit Freunden oder global.'],['Flammen-Serie:','Schließe täglich die Tages-Challenge ab und baue deine Serie aus.'],['Neues Einstellungs-Menü:','Profil mit Spielername und Farbe, dazu volle Kontrolle über deine Sichtbarkeit.'],['Feinschliff:','Seite nach unten ziehen zum Aktualisieren, neuer Orbit-Ladeglobus mit Sprüchen.']]},{d:'November 2026', t:'Mehr oder weniger?', it:[['Duell-Modus:','Länder im Höher-Tiefer-Vergleich: Einwohner, Fläche, Dichte, Berge, Flüsse.'],['Serie oder feste Runden:','Endlos auf Bestwert spielen oder kompakt vergleichen.']]},{d:'05.11.2026', t:'Ein eigenes Zuhause', it:[['Umzug:','KONTUR läuft jetzt unter kontur-app.com, mit eigener Domain und Kontaktadresse.']]},{v:'v1.38', d:'13.10.2026', t:'Der Länder-Almanach', it:[['Datenbank-Ausbau:','15 Spalten von Amtssprachen bis Währung, sortierbar und durchsuchbar.'],['CSV-Export:','Was du siehst, bekommst du. Filter und Einheiten inklusive.']]},{d:'Oktober 2026', t:'Die Generalvermessung', it:[['212 Umrisse neu vermessen:','Jedes Land im echten Weltraumblick.'],['Hauptstadt-Punkte:','208 Länder mit exakt gesetztem Punkt im Hauptstadt-Modus.']]},{d:'Herbst 2026', t:'Das Faktenbuch', it:[['Fakten sammeln:','Zu jedem Land, jeder Flagge und jeder Hauptstadt wartet ein Fakt. Freischalten durch Spielen.']]}], glossOpen:'Wusstest du?', glossT:'WUSSTEST DU?',
+    mpShare:'Teilen', mpCopy:'Link kopieren', mpCopyFail:'Kopieren nicht möglich – Code oben nutzen', mpPlayers:'SPIELER', mpRounds:'LÄNDER PRO PARTIE', mpTimerT:'TIMER PRO RUNDE', mpTimerOff:'Aus', mpNoTip:'Kein Tipp', mpInvFr:'Freunde einladen', mpInvSend:'Einladen', mpInvSent:'Gesendet', mpInvFail:'Fehler – nochmal', mpPillS:'lädt dich zum Mehrspieler ein', fbLbl:'SAMMLUNG', fbOpen:'Faktenbuch', fbT:'FAKTENBUCH', fbSearchPh:'Faktenbuch durchsuchen …', fbLocked:'Noch nicht freigeschaltet', dbOpen:'Datenbank', dbT:'DATENBANK', dbSearchPh:'Datenbank durchsuchen …', dbArea:'Fläche (km²)', dbDens:'Einw./km²', dbGov:'Regierungsform', dbMt:'Höchster Berg', dbMtH:'Höhe (m)', dbRv:'Längster Fluss', dbRvL:'Länge (km)', dbLang:'Amtssprache(n)', dbCur:'Währung', dbCode:'Währungscode', fxNote:'Wechselkurse: Tageswerte vom {d}, geladen bei Internetverbindung · Fluss: Gesamtlänge des prägenden Hauptstroms', fxNoteOff:'Wechselkurse: noch keine geladen (Internet nötig)', betaNote:'Beta-Version: Fehler können auftreten.', newsT:'NEUIGKEITEN', newsOk:'Alles klar', newsList:[{v:'v2.28', d:'09.12.2026', t:'Schärfere Konturen, Volume 2', it:[['Feinvermessung:','Der Wind stand gut, sodass wir uns die Inselstaaten genauer anschauen und vermessen konnten – 13 Atoll-Nationen von den Malediven bis Palau zeigen jetzt echte Inselformen in Globus-Qualität. Die Lupe zoomt jetzt deutlich tiefer als bisher.'],['Küstenblick:','Zoome beim Spielen in die Umrisse, um dir einen besseren Küstenblick zu verschaffen. Der Hauptstadt-Punkt bleibt dabei dezent und wächst nicht mehr mit.']]},{v:'v2.24', d:'07.12.2026', t:'Schärfere Konturen', it:[['Welttournee:','Über 50 Länderumrisse neu vermessen – von Südafrika mit Lesotho-Loch bis zur Malediven-Atollkette. Und der Globus zeigt beim Heranzoomen jetzt auch die kleinsten Inselstaaten.'],['Neue Namen:','Osttimor heißt jetzt offiziell Timor-Leste, die Pitcairninseln kurz Pitcairn.']]},{v:'v2.13', d:'07.12.2026', t:'Tastatur an Bord', it:[['Schone die Maus:','Nun ist ein bequemes Spielen mit der Tastatur möglich.'],['Feinschliff:','Pfeile und Himmelsrichtungen statt Emojis in der Tippübersicht, dazu ein ruhigerer Partie-Rückblick.']]},{v:'v2.08', d:'04.12.2026', t:'Der Partie-Rückblick', it:[['Partie-Rückblick auf dem Globus:','Nach jeder Mehrspieler-Partie zeigt die Siegerehrung alle Tipps auf dem Globus, Runde für Runde.']]},{v:'v2.03', d:'24.11.2026', t:'Glas, Globus und Gesten', it:[['Milchglas-Design:','Kopfzeile und Leisten sind jetzt gläsern – der Inhalt schimmert beim Scrollen weich hindurch.'],['Training trifft Globus:','Nach richtigem Tipp bringt dich das blaue Globus-Symbol direkt zum Land, die Pille unten bringt dich zurück ins Training.'],['Faktenbuch blättern:','Wische im Länder-Detail nach links oder rechts zum nächsten Land.'],['Fakt wegtippen:','Im Training die Fakt-Karte antippen, um den ganzen Umriss zu sehen.']]},{v:'v2.02', d:'22.11.2026', t:'KONTUR wird sozial', it:[['Online-Konto:','Registriere dich mit E-Mail und spiele auf allen Geräten weiter – dein Lernstand synchronisiert automatisch.'],['Freunde:','Suche Spieler, sende Anfragen oder lade Freunde per Einladungslink ein.'],['Mehrspieler-Einladungen:','Hole Freunde direkt in deinen Raum, die Einladung landet als Pille am oberen Bildschirmrand.'],['Leaderboard:','Vergleiche Punkte, Serien und Fakten, mit Freunden oder global.'],['Flammen-Serie:','Schließe täglich die Tages-Challenge ab und baue deine Serie aus.'],['Neues Einstellungs-Menü:','Profil mit Spielername und Farbe, dazu volle Kontrolle über deine Sichtbarkeit.'],['Feinschliff:','Seite nach unten ziehen zum Aktualisieren, neuer Orbit-Ladeglobus mit Sprüchen.']]},{d:'November 2026', t:'Mehr oder weniger?', it:[['Duell-Modus:','Länder im Höher-Tiefer-Vergleich: Einwohner, Fläche, Dichte, Berge, Flüsse.'],['Serie oder feste Runden:','Endlos auf Bestwert spielen oder kompakt vergleichen.']]},{d:'05.11.2026', t:'Ein eigenes Zuhause', it:[['Umzug:','KONTUR läuft jetzt unter kontur-app.com, mit eigener Domain und Kontaktadresse.']]},{v:'v1.38', d:'13.10.2026', t:'Der Länder-Almanach', it:[['Datenbank-Ausbau:','15 Spalten von Amtssprachen bis Währung, sortierbar und durchsuchbar.'],['CSV-Export:','Was du siehst, bekommst du. Filter und Einheiten inklusive.']]},{d:'Oktober 2026', t:'Die Generalvermessung', it:[['212 Umrisse neu vermessen:','Jedes Land im echten Weltraumblick.'],['Hauptstadt-Punkte:','208 Länder mit exakt gesetztem Punkt im Hauptstadt-Modus.']]},{d:'Herbst 2026', t:'Das Faktenbuch', it:[['Fakten sammeln:','Zu jedem Land, jeder Flagge und jeder Hauptstadt wartet ein Fakt. Freischalten durch Spielen.']]}], glossOpen:'Wusstest du?', glossT:'WUSSTEST DU?',
     duelT:'Duell', duelS:'Solo: Mehr oder weniger? Länder im Vergleich', lblDuelCat:'KATEGORIE', lblDuelMode:'SPIELART',
     catPop:'Einwohner', catAr:'Fläche', catDens:'Dichte', catMt:'Berg', catRv:'Fluss', catMix:'Gemischt',
     duelSerie:'Serie ∞', duelR10:'10 Runden', duelR20:'20 Runden',
@@ -2080,7 +2092,7 @@ const STRINGS = {
     mpIntro:'Play simultaneously on your own devices: same countries for everyone, guesses are revealed after each round, points for proximity. The host sets region, difficulty and round count in the lobby.',
     mpNameLbl:'YOUR NAME', mpNamePh:'Enter a name …', mpCreate:'Create a room',
     mpJoinLbl:'OR JOIN WITH A CODE', mpJoin:'Join', mpCodeLbl:'ROOM CODE',
-    mpShare:'Share', mpCopy:'Copy link', mpCopyFail:'Copy failed – use the code above', mpPlayers:'PLAYERS', mpRounds:'COUNTRIES PER MATCH', mpTimerT:'TIMER PER ROUND', mpTimerOff:'Off', mpNoTip:'No guess', mpInvFr:'Invite friends', mpInvSend:'Invite', mpInvSent:'Sent', mpInvFail:'Error – retry', mpPillS:'invites you to a multiplayer match', fbLbl:'COLLECTION', fbOpen:'Fact book', fbT:'FACT BOOK', fbSearchPh:'Search the fact book …', fbLocked:'Not unlocked yet', dbOpen:'Database', dbT:'DATABASE', dbSearchPh:'Search the database …', dbArea:'Area (km²)', dbDens:'Pop./km²', dbGov:'Government', dbMt:'Highest peak', dbMtH:'Height (m)', dbRv:'Longest river', dbRvL:'Length (km)', dbLang:'Official language(s)', dbCur:'Currency', dbCode:'Currency code', fxNote:'Exchange rates: daily values from {d}, fetched when online · River: total length of the main stream', fxNoteOff:'Exchange rates: none loaded yet (requires internet)', betaNote:'Beta version: errors may occur.', newsT:'WHAT’S NEW', newsOk:'Got it', newsList:[{v:'v2.28', d:'2026-12-09', t:'Sharper outlines, volume 2', it:[['Fine survey:','The wind was fair, so we took a closer look at the island nations and measured them anew – 13 atoll nations from the Maldives to Palau now show true island shapes in globe quality.'],['Coastal view:','Zoom into the outlines while playing for a better look at the coastline. The capital marker stays subtle and no longer grows with the zoom.']]},{v:'v2.24', d:'2026-12-07', t:'Sharper outlines', it:[['World tour:','More than 50 country outlines resurveyed – from South Africa with the Lesotho hole to the Maldives atoll chain. And the globe now reveals even the smallest island nations as you zoom in.'],['New names:','East Timor is now officially Timor-Leste, and the Pitcairn Islands go by Pitcairn.']]},{v:'v2.13', d:'2026-12-07', t:'Keyboard on board', it:[['Spare the mouse:','The whole game can now comfortably be played with the keyboard.'],['Polish:','Arrows and compass directions instead of emojis in the guess overview, plus a calmer match review.']]},{v:'v2.08', d:'2026-12-04', t:'The match review', it:[['Review on the globe:','After every multiplayer match the podium shows all guesses on the globe, round by round.']]},{v:'v2.03', d:'2026-11-24', t:'Glass, globe and gestures', it:[['Frosted glass design:','Header and bars are now glassy – content shimmers softly through while you scroll.'],['Training meets globe:','After a correct answer, the blue globe icon takes you straight to the country, the pill below brings you back to training.'],['Fact book paging:','Swipe left or right in a country detail to jump to the next country.'],['Dismiss the fact:','Tap the fact card in training to reveal the full outline.']]},{v:'v2.02', d:'2026-11-22', t:'KONTUR goes social', it:[['Online account:','Sign up with your email and continue on any device – your progress syncs automatically.'],['Friends:','Search for players, send requests, or invite friends via invite link.'],['Multiplayer invites:','Bring friends straight into your room, the invite arrives as a pill at the top of the screen.'],['Leaderboard:','Compare points, streaks and facts, with friends or globally.'],['Flame streak:','Complete the daily challenge each day to grow your streak.'],['New settings menu:','Profile with player name and color, plus full control over your visibility.'],['Polish:','Pull down to refresh, plus a new orbiting loading globe with rotating quips.']]},{d:'November 2026', t:'More or less?', it:[['Duel mode:','Compare countries higher-or-lower: population, area, density, mountains, rivers.'],['Streak or fixed rounds:','Chase your best endlessly or keep it short and sharp.']]},{d:'2026-11-05', t:'A home of its own', it:[['The move:','KONTUR now lives at kontur-app.com, with its own domain and contact address.']]},{v:'v1.38', d:'2026-10-13', t:'The country almanac', it:[['Database expansion:','15 columns from official languages to currency, sortable and searchable.'],['CSV export:','What you see is what you get. Filters and units included.']]},{d:'October 2026', t:'The great survey', it:[['212 outlines resurveyed:','Every country in its true view from space.'],['Capital markers:','208 countries with a precisely placed dot in capital mode.']]},{d:'Autumn 2026', t:'The fact book', it:[['Collect facts:','A fact awaits for every country, flag and capital. Unlock them by playing.']]}], glossOpen:'Did you know?', glossT:'DID YOU KNOW?',
+    mpShare:'Share', mpCopy:'Copy link', mpCopyFail:'Copy failed – use the code above', mpPlayers:'PLAYERS', mpRounds:'COUNTRIES PER MATCH', mpTimerT:'TIMER PER ROUND', mpTimerOff:'Off', mpNoTip:'No guess', mpInvFr:'Invite friends', mpInvSend:'Invite', mpInvSent:'Sent', mpInvFail:'Error – retry', mpPillS:'invites you to a multiplayer match', fbLbl:'COLLECTION', fbOpen:'Fact book', fbT:'FACT BOOK', fbSearchPh:'Search the fact book …', fbLocked:'Not unlocked yet', dbOpen:'Database', dbT:'DATABASE', dbSearchPh:'Search the database …', dbArea:'Area (km²)', dbDens:'Pop./km²', dbGov:'Government', dbMt:'Highest peak', dbMtH:'Height (m)', dbRv:'Longest river', dbRvL:'Length (km)', dbLang:'Official language(s)', dbCur:'Currency', dbCode:'Currency code', fxNote:'Exchange rates: daily values from {d}, fetched when online · River: total length of the main stream', fxNoteOff:'Exchange rates: none loaded yet (requires internet)', betaNote:'Beta version: errors may occur.', newsT:'WHAT’S NEW', newsOk:'Got it', newsList:[{v:'v2.28', d:'2026-12-09', t:'Sharper outlines, volume 2', it:[['Fine survey:','The wind was fair, so we took a closer look at the island nations and measured them anew – 13 atoll nations from the Maldives to Palau now show true island shapes in globe quality. The lens now zooms far deeper than before.'],['Coastal view:','Zoom into the outlines while playing for a better look at the coastline. The capital marker stays subtle and no longer grows with the zoom.']]},{v:'v2.24', d:'2026-12-07', t:'Sharper outlines', it:[['World tour:','More than 50 country outlines resurveyed – from South Africa with the Lesotho hole to the Maldives atoll chain. And the globe now reveals even the smallest island nations as you zoom in.'],['New names:','East Timor is now officially Timor-Leste, and the Pitcairn Islands go by Pitcairn.']]},{v:'v2.13', d:'2026-12-07', t:'Keyboard on board', it:[['Spare the mouse:','The whole game can now comfortably be played with the keyboard.'],['Polish:','Arrows and compass directions instead of emojis in the guess overview, plus a calmer match review.']]},{v:'v2.08', d:'2026-12-04', t:'The match review', it:[['Review on the globe:','After every multiplayer match the podium shows all guesses on the globe, round by round.']]},{v:'v2.03', d:'2026-11-24', t:'Glass, globe and gestures', it:[['Frosted glass design:','Header and bars are now glassy – content shimmers softly through while you scroll.'],['Training meets globe:','After a correct answer, the blue globe icon takes you straight to the country, the pill below brings you back to training.'],['Fact book paging:','Swipe left or right in a country detail to jump to the next country.'],['Dismiss the fact:','Tap the fact card in training to reveal the full outline.']]},{v:'v2.02', d:'2026-11-22', t:'KONTUR goes social', it:[['Online account:','Sign up with your email and continue on any device – your progress syncs automatically.'],['Friends:','Search for players, send requests, or invite friends via invite link.'],['Multiplayer invites:','Bring friends straight into your room, the invite arrives as a pill at the top of the screen.'],['Leaderboard:','Compare points, streaks and facts, with friends or globally.'],['Flame streak:','Complete the daily challenge each day to grow your streak.'],['New settings menu:','Profile with player name and color, plus full control over your visibility.'],['Polish:','Pull down to refresh, plus a new orbiting loading globe with rotating quips.']]},{d:'November 2026', t:'More or less?', it:[['Duel mode:','Compare countries higher-or-lower: population, area, density, mountains, rivers.'],['Streak or fixed rounds:','Chase your best endlessly or keep it short and sharp.']]},{d:'2026-11-05', t:'A home of its own', it:[['The move:','KONTUR now lives at kontur-app.com, with its own domain and contact address.']]},{v:'v1.38', d:'2026-10-13', t:'The country almanac', it:[['Database expansion:','15 columns from official languages to currency, sortable and searchable.'],['CSV export:','What you see is what you get. Filters and units included.']]},{d:'October 2026', t:'The great survey', it:[['212 outlines resurveyed:','Every country in its true view from space.'],['Capital markers:','208 countries with a precisely placed dot in capital mode.']]},{d:'Autumn 2026', t:'The fact book', it:[['Collect facts:','A fact awaits for every country, flag and capital. Unlock them by playing.']]}], glossOpen:'Did you know?', glossT:'DID YOU KNOW?',
     duelT:'Duel', duelS:'Solo: More or less? Countries head-to-head', lblDuelCat:'CATEGORY', lblDuelMode:'MODE',
     catPop:'Population', catAr:'Area', catDens:'Density', catMt:'Peak', catRv:'River', catMix:'Mixed',
     duelSerie:'Streak ∞', duelR10:'10 rounds', duelR20:'20 rounds',
@@ -2345,7 +2357,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.30 · Beta · 2026-12-09';
+const APP_VERSION = 'v2.31 · Beta · 2026-12-09';
 let qtype = store0('kontur.qtype') || 'shape';
 if(!['shape','flag','cap'].includes(qtype)) qtype='shape';
 { const qx=new URLSearchParams(location.search).get('qx');
@@ -2405,23 +2417,43 @@ $('offlineX').onclick = ()=>{ netDismissed = true; syncNet(); };
   let z=1, tx=0, ty=0, gestured=false;
   const ptrs=new Map();
   let pinch=null, drag=null, lastTap=0;
-  const cap=$('lbCapDot');
+  const cap=$('lbCapDot'), host=$('lbVecHost');
+  let vec=null, vb0=null, maxZ=8;           // Vektor-Modus: inline-SVG, Zoom via viewBox (keine Textur-Grenze)
   const lbCapPlace=()=>{                    // Hauptstadt-Punkt: wandert mit, waechst nie
     const cc=window.__lbCap;
     if(!cc){ cap.hidden=true; return; }
-    const iw=img.clientWidth, ih=img.clientHeight;
+    const el=vec?host:img, iw=el.clientWidth, ih=el.clientHeight;
     if(!iw||!ih){ cap.hidden=true; return; }
-    const cw=Math.min(iw, ih*cc.asp), ch=cw/cc.asp;   // echtes Bild im letterboxten img
+    const cw=Math.min(iw, ih*cc.asp), ch=cw/cc.asp;   // echtes Bild im letterboxten Rahmen
     cap.style.left=(stage.clientWidth/2 + tx + (cc.fx-0.5)*cw*z)+'px';
     cap.style.top =(stage.clientHeight/2 + ty + (cc.fy-0.5)*ch*z)+'px';
     cap.hidden=false;
   };
   img.addEventListener('load', lbCapPlace);
-  const apply=()=>{ img.style.transform=`translate(${tx}px,${ty}px) scale(${z})`; lbCapPlace(); };
+  const apply=()=>{
+    if(vec){
+      const iw=host.clientWidth, ih=host.clientHeight;
+      if(iw&&ih){
+        const unit=Math.max(vb0.w/iw, vb0.h/ih);      // viewBox-Einheiten pro Pixel bei z=1 (fit)
+        const vbw=iw*unit/z, vbh=ih*unit/z;
+        const vbx=vb0.x+vb0.w/2 - vbw/2 - tx*unit/z;
+        const vby=vb0.y+vb0.h/2 - vbh/2 - ty*unit/z;
+        vec.setAttribute('viewBox', vbx+' '+vby+' '+vbw+' '+vbh);
+      }
+    } else {
+      img.style.transform=`translate(${tx}px,${ty}px) scale(${z})`;
+    }
+    lbCapPlace();
+  };
+  window.lbSetVec=(svgEl, box, mz)=>{ host.innerHTML=''; host.appendChild(svgEl);
+    vec=svgEl; vb0=box; maxZ=mz; host.hidden=false; img.style.display='none'; };
+  window.lbSetImg=(mz)=>{ vec=null; vb0=null; maxZ=mz; host.hidden=true; host.innerHTML=''; img.style.display=''; };
   const reset=()=>{ z=1; tx=0; ty=0; apply(); };
   window.flagLbReset=reset;
+  window.flagLbApply=apply;
   const clampPan=()=>{
-    const lim=(z-1)*Math.max(img.clientWidth,img.clientHeight)*0.6;
+    const el=vec?host:img;
+    const lim=(z-1)*Math.max(el.clientWidth,el.clientHeight)*0.6;
     tx=Math.max(-lim,Math.min(lim,tx)); ty=Math.max(-lim,Math.min(lim,ty));
   };
   const mid=()=>{ const a=[...ptrs.values()]; return {x:(a[0].x+a[1].x)/2, y:(a[0].y+a[1].y)/2,
@@ -2437,7 +2469,7 @@ $('offlineX').onclick = ()=>{ netDismissed = true; syncNet(); };
     ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
     if(pinch && ptrs.size===2){
       const m=mid();
-      const nz=Math.max(1, Math.min(8, pinch.z0 * m.d/pinch.d0));
+      const nz=Math.max(1, Math.min(maxZ, pinch.z0 * m.d/pinch.d0));
       const r=stage.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
       const px=(pinch.x0-cx-pinch.tx0)/pinch.z0, py=(pinch.y0-cy-pinch.ty0)/pinch.z0;
       tx=(m.x-cx)-px*nz; ty=(m.y-cy)-py*nz; z=nz;
@@ -2466,7 +2498,7 @@ $('offlineX').onclick = ()=>{ netDismissed = true; syncNet(); };
   stage.addEventListener('pointercancel', up);
   stage.addEventListener('wheel', e=>{      // Desktop: Mausrad
     e.preventDefault();
-    z=Math.max(1, Math.min(8, z*Math.pow(1.0015, -e.deltaY)));
+    z=Math.max(1, Math.min(maxZ, z*Math.pow(1.0015, -e.deltaY)));
     if(z===1){ tx=0; ty=0; }
     clampPan(); apply();
   }, {passive:false});
@@ -2872,8 +2904,9 @@ function flagFallback(el, a2, big){
 function openFlagLb(a2, name){
   const img=$('flagLbImg'), em=$('flagLbEmoji');
   window.__lbCap=null; $('lbCapDot').hidden=true;
-  img.style.display=''; em.hidden=true;                       // frischer Start bei jedem Öffnen
+  em.hidden=true;                                             // frischer Start bei jedem Öffnen
   const cc=a2.toLowerCase();
+  window.lbSetImg(8); img.dataset.cur=cc;
   img.onerror=()=>{                                           // Stufe 2: großes PNG (anderes URL-Muster – umgeht z.B. no.svg-Filter)
     img.onerror=()=>{                                         // Stufe 3: Emoji, ohne das img zu zerstören
       img.style.display='none';
@@ -2883,6 +2916,19 @@ function openFlagLb(a2, name){
     img.src='https://flagcdn.com/w1280/'+cc+'.png';
   };
   img.src='https://flagcdn.com/'+cc+'.svg';                   // Stufe 1: Vektor, verlustfrei in jeder Größe
+  fetch('https://flagcdn.com/'+cc+'.svg').then(r=>r.ok?r.text():Promise.reject()).then(txt=>{
+    if($('flagLb').hidden || img.dataset.cur!==cc) return;    // inzwischen anderes Motiv
+    const sv=new DOMParser().parseFromString(txt,'image/svg+xml').documentElement;
+    if(!sv || sv.nodeName.toLowerCase()!=='svg') return;
+    sv.querySelectorAll('script').forEach(x=>x.remove());
+    let box, vb=sv.getAttribute('viewBox');
+    if(vb){ const q=vb.trim().split(/[\s,]+/).map(Number); box={x:q[0],y:q[1],w:q[2],h:q[3]}; }
+    else { const w=parseFloat(sv.getAttribute('width'))||640, h=parseFloat(sv.getAttribute('height'))||480;
+           box={x:0,y:0,w:w,h:h}; sv.setAttribute('viewBox','0 0 '+w+' '+h); }
+    sv.removeAttribute('width'); sv.removeAttribute('height');
+    window.lbSetVec(sv, box, 24);                             // Vektor: tiefes Zoomen ohne Textur-Grenze
+    if(window.flagLbApply) flagLbApply();
+  }).catch(()=>{});                                           // kein Netz/kein CORS: Bild-Stufe bleibt
   $('flagLbName').textContent=name||'';
   $('flagLbName').style.display = name ? '' : 'none';
   if(window.flagLbReset) flagLbReset();
@@ -2897,19 +2943,18 @@ function openOutlineLb(c, opts){
     : `<path d="${c.d}" fill="${INK}"/>`;
   const ghost = p ? `<path d="${p.d}" fill="none" stroke="${SOFT}" stroke-width="5" stroke-dasharray="12 9" opacity=".45"/>` : '';
   const b = boxFor(c.a2, c.d, p && p.d);
-  const W = b.w>=b.h ? 1600 : Math.round(1600*b.w/b.h);
-  const H = b.w>=b.h ? Math.round(1600*b.h/b.w) : 1600;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="${b.x.toFixed(1)} ${b.y.toFixed(1)} ${b.w.toFixed(1)} ${b.h.toFixed(1)}">${ghost}${main}</svg>`;
   window.__lbCap = (c.cc && opts.cap!==false)
-    ? {fx:(c.cc[0]-b.x)/b.w, fy:(c.cc[1]-b.y)/b.h, asp:W/H} : null;
+    ? {fx:(c.cc[0]-b.x)/b.w, fy:(c.cc[1]-b.y)/b.h, asp:b.w/b.h} : null;
   const img=$('flagLbImg');
-  img.onerror=null;
-  img.src='data:image/svg+xml;utf8,'+encodeURIComponent(svg);
-  img.alt=cname(c);
+  img.onerror=null; img.dataset.cur='';
+  const tmp=document.createElement('div');
+  tmp.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x.toFixed(1)} ${b.y.toFixed(1)} ${b.w.toFixed(1)} ${b.h.toFixed(1)}">${ghost}${main}</svg>`;
+  window.lbSetVec(tmp.firstChild, {x:b.x, y:b.y, w:b.w, h:b.h}, 60);   // Umriss: Vektor, Zoom bis 60x
   $('flagLbName').textContent = opts.spoiler ? '' : cname(c);
   $('flagLbName').style.display = opts.spoiler ? 'none' : '';
   if(window.flagLbReset) flagLbReset();
   $('flagLb').hidden=false;
+  requestAnimationFrame(()=>{ if(window.flagLbApply) flagLbApply(); });
 }
 // Spiel-Lupe: Umriss antippen oeffnet die Zoom-Ansicht (Name nur, wenn er eh am Brett steht)
 function boardZoom(silEl, tgt){
@@ -2920,10 +2965,12 @@ function boardZoom(silEl, tgt){
 $('silhouette').addEventListener('click', e=>{
   if(e.target.closest('.qflag')) return;
   if(!document.getElementById('gameScreen').classList.contains('active')) return;
+  if(pillTap($('silhouette'), e)) return;
   boardZoom($('silhouette'), target);
 });
 $('mpSil').addEventListener('click', e=>{
   if(e.target.closest('.qflag')) return;
+  if(pillTap($('mpSil'), e)) return;
   boardZoom($('mpSil'), window.mpCurTarget);
 });
 /* ---------- Lage-Fragetyp: Vogelperspektive + Antwortformen ---------- */
@@ -3885,13 +3932,16 @@ $('dbSearch').addEventListener('input', dbApplyFilter);
   w.addEventListener('touchend', fling);
   w.addEventListener('touchcancel', ()=>{ v=0; });
 })();
-document.addEventListener('click', e=>{   // Konturen-Freiblick: Tipp auf die Karte togglet die Namens-Pille
-  const sil=e.target.closest('.silhouette');
-  if(!sil) return;
-  const qn=sil.querySelector('.qcapname');
-  if(!qn || qn.style.display==='none') return;
-  qn.style.opacity = qn.style.opacity==='0' ? '' : '0';
-});
+function pillTap(silEl, e){   // Pillen-Zone (auch wenn transparent geschaltet): togglet nur die Pille
+  const qn=silEl.querySelector('.qcapname');
+  if(!qn || qn.style.display==='none') return false;
+  const r=qn.getBoundingClientRect(), B=10;
+  if(e.clientX>r.left-B && e.clientX<r.right+B && e.clientY>r.top-B && e.clientY<r.bottom+B){
+    qn.style.opacity = qn.style.opacity==='0' ? '' : '0';
+    return true;
+  }
+  return false;
+}
 $('dbBtn').onclick = ()=>{ window.dbReturnA2=null; loadFx(); buildTableChips(); buildTableRows(); dbUnitHeads(); fxBaseSync(); fxNoteSync(); show(dbScreen); };
 $('frBtn2').onclick = ()=>{ show(frScreen); if(window.frOpen) window.frOpen(); };
 $('lbBtn').onclick  = ()=>{ show(lbScreen); if(window.lbOpen) window.lbOpen(); };
@@ -4460,6 +4510,15 @@ $('trainScreen').addEventListener('click', e=>{
       tf.style.display='none';
       $('trainFactBtn').style.display='';
       if(window.trainCapSync) trainCapSync();
+      return;
+    }
+  }
+  const sil=e.target.closest('#trainSilhouette');
+  if(sil && trainTarget){
+    if(e.target.closest('.qflag')) return;                      // Flaggen-Lupe uebernimmt den Tipp
+    if(pillTap(sil, e)) return;                                 // Pillen-Zone: nur Pille togglen
+    if(qtype!=='flag' || diff==='x'){                           // Umriss/Hauptstadt: Lupe oeffnen
+      openOutlineLb(trainTarget, {spoiler: !(trainLocked || qtype==='cap'), cap: qtype==='cap'});
       return;
     }
   }
