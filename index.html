@@ -2345,9 +2345,9 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.28 · Beta · 2026-12-09';
+const APP_VERSION = 'v2.30 · Beta · 2026-12-09';
 let qtype = store0('kontur.qtype') || 'shape';
-if(!['shape','flag','cap','lage'].includes(qtype)) qtype='shape';
+if(!['shape','flag','cap'].includes(qtype)) qtype='shape';
 { const qx=new URLSearchParams(location.search).get('qx');
   if(qx==='1') store.set('kontur.unlockx','1');
   if(qx==='0') store.set('kontur.unlockx',''); }
@@ -2495,7 +2495,7 @@ syncNet();
 function renderQtypes(){
   const list=$('qtypeList'); list.innerHTML='';
   const vals=['shape','flag','cap','lage'];
-  t('qtypes').forEach((label,i)=>{
+  t('qtypes').slice(0,3).forEach((label,i)=>{
     const b=document.createElement('button');
     b.className='region'+(vals[i]===qtype?' selected':''); b.textContent=label;
     b.onclick=()=>{ qtype=vals[i]; store.set('kontur.qtype', qtype);
@@ -4934,7 +4934,7 @@ function renderLobby(){
     });
     const qList=$('mpQtypeList'); qList.innerHTML='';
     qList.classList.toggle('ro', !isHost);
-    t('qtypes').forEach((label,i)=>{
+    t('qtypes').slice(0,3).forEach((label,i)=>{
       const b=document.createElement('button');
       b.className='region'+(((room.cfg.q||0)===i)?' selected':''); b.textContent=label;
       if(isHost) b.onclick=()=>roomRef.child('cfg/q').set(i);
@@ -5476,7 +5476,7 @@ function mpPoolNow(){
   return DATA.filter(c=>(!reg.conts||reg.conts.includes(c.cont)) && c.dl<=room.cfg.d);
 }
 function mpCloseSuggest(){ mpSuggest.classList.remove('open'); }
-function mq(){ return ['shape','flag','cap','lage'][(room&&room.cfg&&room.cfg.q)||0]; }
+function mq(){ return ['shape','flag','cap'][(room&&room.cfg&&room.cfg.q)||0]||'shape'; }
 function mpLabel(c){ return mq()==='cap' ? (ccap(c)||cname(c)) : cname(c); }
 function mpExact(v){ return mpPoolNow().find(c=>fold(mpLabel(c))===fold(v.trim())); }
 mpInput.addEventListener('input', ()=>{
