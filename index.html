@@ -359,7 +359,7 @@
     letter-spacing:.1em;color:var(--accent);z-index:2}
   .mp-topline .modechip{font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--accent)}
 
-  .guesses{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+  .guesses{margin-top:14px;margin-bottom:16px;display:flex;flex-direction:column;gap:8px}
   .guess{height:46px;border-radius:13px;border:1.5px dashed var(--line);position:relative;overflow:hidden}
   .guess.filled{border-style:solid;border-color:var(--line);background:var(--card)}
   .guess .fill{position:absolute;inset:0;width:0;border-radius:11px;opacity:.28;transition:width .8s cubic-bezier(.2,.8,.2,1)}
@@ -927,13 +927,13 @@
   .fb-ctx{display:block;margin-top:9px;color:var(--ink-soft);font-size:12.5px;line-height:1.55}
   .fb-mini{margin-left:auto;font-size:12px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
   body.fbdim{background:rgb(8,12,16)}   /* iOS-Unterkante im Schleier-Ton, am Geraet gemessen */
-  .fb-detail{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:22px}
+  .fb-detail{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:22px;touch-action:none;overscroll-behavior:contain}
   .fb-detail::before{content:'';position:absolute;left:0;right:0;top:-140px;bottom:-140px;z-index:-1;
     background:rgba(6,10,14,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
     transform:translateY(var(--vsnap,0px))}
   .fb-detail[hidden]{display:none}
   .fb-dcard{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:16px;
-    padding:18px;width:100%;max-width:420px;max-height:78dvh;overflow:auto;touch-action:pan-y}
+    padding:18px;width:100%;max-width:420px;max-height:78dvh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
   .fb-dx{position:absolute;top:8px;right:10px;background:none;border:none;color:var(--ink-soft);font-size:16px;cursor:pointer}
   .fb-swipehint{position:fixed;left:0;right:0;bottom:calc(52px + var(--sab));
     display:flex;align-items:center;justify-content:center;gap:8px;pointer-events:none;
@@ -2357,7 +2357,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.31 · Beta · 2026-12-09';
+const APP_VERSION = 'v2.33 · Beta · 2026-12-11';
 let qtype = store0('kontur.qtype') || 'shape';
 if(!['shape','flag','cap'].includes(qtype)) qtype='shape';
 { const qx=new URLSearchParams(location.search).get('qx');
@@ -2486,8 +2486,16 @@ $('offlineX').onclick = ()=>{ netDismissed = true; syncNet(); };
       drag=null;
       const now=Date.now();
       if(!gestured){
-        if(now-lastTap<320){            // Doppeltipp: Schnellzoom hin und zurück
-          if(z>1.05) reset(); else { z=2.6; apply(); }
+        if(now-lastTap<320){            // Doppeltipp: Zoom an der Tippstelle, zurück bei erneutem
+          if(z>1.05) reset();
+          else {
+            const r=stage.getBoundingClientRect();
+            const fx=e.clientX-(r.left+r.width/2), fy=e.clientY-(r.top+r.height/2);
+            const nz=2.6;
+            tx = fx - (fx - tx)*(nz/z);
+            ty = fy - (fy - ty)*(nz/z);
+            z=nz; clampPan(); apply();
+          }
           lastTap=0;
         } else lastTap=now;
       }
@@ -2926,6 +2934,17 @@ function openFlagLb(a2, name){
     else { const w=parseFloat(sv.getAttribute('width'))||640, h=parseFloat(sv.getAttribute('height'))||480;
            box={x:0,y:0,w:w,h:h}; sv.setAttribute('viewBox','0 0 '+w+' '+h); }
     sv.removeAttribute('width'); sv.removeAttribute('height');
+    const NS='http://www.w3.org/2000/svg';                    // flagcdn malt teils über die viewBox hinaus
+    const wrap=document.createElementNS(NS,'g');
+    while(sv.firstChild) wrap.appendChild(sv.firstChild);
+    const cp=document.createElementNS(NS,'clipPath'); cp.setAttribute('id','lbFlagClip');
+    const rc=document.createElementNS(NS,'rect');
+    rc.setAttribute('x',box.x); rc.setAttribute('y',box.y);
+    rc.setAttribute('width',box.w); rc.setAttribute('height',box.h);
+    cp.appendChild(rc);
+    const df=document.createElementNS(NS,'defs'); df.appendChild(cp);
+    wrap.setAttribute('clip-path','url(#lbFlagClip)');
+    sv.appendChild(df); sv.appendChild(wrap);
     window.lbSetVec(sv, box, 24);                             // Vektor: tiefes Zoomen ohne Textur-Grenze
     if(window.flagLbApply) flagLbApply();
   }).catch(()=>{});                                           // kein Netz/kein CORS: Bild-Stufe bleibt
@@ -4101,10 +4120,13 @@ $('fbDGlobe').onclick=()=>{
 };
 $('fbDx').onclick=()=>{ $('fbDetail').hidden=true; fbDcur=null; fbDimOff(); };
 $('fbDetail').addEventListener('click', e=>{ if(window.fbSwiped && Date.now()-window.fbSwiped<600){ window.fbSwiped=0; return; } if(e.target===$('fbDetail')){ $('fbDetail').hidden=true; fbDcur=null; fbDimOff(); } });
+function fbEarthOn(){ return DEV_EARTH || totalSeen()===DATA.length*3; }
 function fbNeighbor(dir){
-  if(!fbDcur || fbDcur==='earth' || !window.fbOrder) return null;
+  if(!fbDcur || !window.fbOrder || !fbOrder.length) return null;
+  if(fbDcur==='earth') return dir===1 ? (DATA.find(c=>c.a2===fbOrder[0])||null) : null;
   const i=fbOrder.indexOf(fbDcur.a2);
   if(i<0) return null;
+  if(i===0 && dir===-1) return fbEarthOn() ? 'earth' : null;   // Fakt 700 haengt vor dem ersten Land
   const j=i+dir;
   if(j<0 || j>=fbOrder.length) return null;
   return DATA.find(c=>c.a2===fbOrder[j]);
@@ -4113,12 +4135,12 @@ function fbNeighbor(dir){
   const GAIN=3.5;                                          /* Fingerweg zaehlt 3,5-fach */
   let sx=0, sy=0, dx=0, drag=0;
   zone.addEventListener('touchstart', e=>{
-    if(!fbDcur || fbDcur==='earth') return;
+    if(!fbDcur) return;
     sx=e.touches[0].clientX; sy=e.touches[0].clientY; dx=0; drag=0;
     card.style.transition='none';
   }, {passive:true});
   zone.addEventListener('touchmove', e=>{
-    if(!fbDcur || fbDcur==='earth') return;
+    if(!fbDcur) return;
     const x=e.touches[0].clientX, y=e.touches[0].clientY;
     if(!drag){
       if(Math.abs(x-sx)>12 && Math.abs(x-sx)>Math.abs(y-sy)*1.2) drag=1;      /* seitlich: blaettern */
@@ -4137,7 +4159,7 @@ function fbNeighbor(dir){
       const out = dx<0 ? -(w+40) : (w+40);
       card.style.transform='translateX('+out+'px)';
       setTimeout(()=>{
-        openFbDetail(nb);
+        if(nb==='earth') openEarth(); else openFbDetail(nb);
         card.scrollTop=0;
         card.style.transition='none';
         card.style.transform='translateX('+(-out)+'px)';
