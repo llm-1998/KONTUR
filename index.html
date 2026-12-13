@@ -2380,7 +2380,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.50 · Beta · 2026-12-13';
+const APP_VERSION = 'v2.53 · Beta · 2026-12-13';
 let qtype = store0('kontur.qtype') || 'shape';
 if(!['shape','flag','cap'].includes(qtype)) qtype='shape';
 { const qx=new URLSearchParams(location.search).get('qx');
@@ -6978,7 +6978,17 @@ let rot=[-10,-38], scale=BASE, proj=null, path=null, grat=null, focus=null;
 const A2NUM={"AF":"4","EG":"818","AX":"248","AL":"8","DZ":"12","AS":"16","VI":"850","AD":"20","AO":"24","AI":"660","AG":"28","GQ":"226","AR":"32","AM":"51","AW":"533","AZ":"31","ET":"231","AU":"36","BS":"44","BH":"48","BD":"50","BB":"52","BY":"112","BE":"56","BZ":"84","BJ":"204","BM":"60","BT":"64","BO":"68","BA":"70","BW":"72","BR":"76","VG":"92","IO":"86","BN":"96","BG":"100","BF":"854","BI":"108","CL":"152","CN":"156","CK":"184","CR":"188","CW":"531","DK":"208","DE":"276","DM":"212","DO":"214","DJ":"262","EC":"218","SV":"222","CI":"384","ER":"232","EE":"233","SZ":"748","FK":"238","FO":"234","FJ":"242","FI":"246","FR":"250","PF":"258","GA":"266","GM":"270","GE":"268","GH":"288","GD":"308","GR":"300","GL":"304","GU":"316","GT":"320","GG":"831","GN":"324","GW":"624","GY":"328","HT":"332","HN":"340","HK":"344","IN":"356","ID":"360","IM":"833","IQ":"368","IR":"364","IE":"372","IS":"352","IL":"376","IT":"380","JM":"388","JP":"392","YE":"887","JE":"832","JO":"400","KY":"136","KH":"116","CM":"120","CA":"124","CV":"132","KZ":"398","QA":"634","KE":"404","KG":"417","KI":"296","CO":"170","KM":"174","CD":"180","HR":"191","CU":"192","KW":"414","LA":"418","LS":"426","LV":"428","LB":"422","LR":"430","LY":"434","LI":"438","LT":"440","LU":"442","MO":"446","MG":"450","MW":"454","MY":"458","MV":"462","ML":"466","MT":"470","MA":"504","MH":"584","MR":"478","MU":"480","MX":"484","FM":"583","MD":"498","MC":"492","MN":"496","ME":"499","MS":"500","MZ":"508","MM":"104","NA":"516","NR":"520","NP":"524","NC":"540","NZ":"554","NI":"558","NL":"528","NE":"562","NG":"566","NU":"570","KP":"408","MP":"580","MK":"807","NF":"574","NO":"578","OM":"512","AT":"40","TL":"626","PK":"586","PW":"585","PA":"591","PG":"598","PY":"600","PE":"604","PH":"608","PL":"616","PT":"620","PR":"630","CG":"178","RW":"646","RO":"642","RU":"643","BL":"652","MF":"663","PM":"666","SB":"90","ZM":"894","WS":"882","SM":"674","ST":"678","SA":"682","SE":"752","CH":"756","SN":"686","RS":"688","SC":"690","SL":"694","ZW":"716","SG":"702","SX":"534","SK":"703","SI":"705","SO":"706","ES":"724","LK":"144","SH":"654","KN":"659","LC":"662","VC":"670","PS":"275","ZA":"710","SD":"729","KR":"410","SS":"728","SR":"740","SY":"760","TJ":"762","TW":"158","TZ":"834","TH":"764","TG":"768","TO":"776","TT":"780","TD":"148","CZ":"203","TN":"788","TR":"792","TM":"795","TC":"796","UG":"800","UA":"804","HU":"348","UY":"858","UZ":"860","VU":"548","VA":"336","VE":"862","AE":"784","US":"840","GB":"826","VN":"704","WF":"876","EH":"732","CF":"140","CY":"196"};
 let selFeats=null;
 let WORLD50=null, BORDERS50=null;
-let FEATS10=null, META10=null, w10T=0;
+let FEATS10=null, META10=null, w10raw=null, gIdleT=0;
+function gIdle(){ return !anim && !dragging && (performance.now()-zoomHotT>400); }
+function gSched(ms){ if(FEATS10) return; clearTimeout(gIdleT); gIdleT=setTimeout(gIdleInit, ms); }
+function gIdleInit(){                         // Schwerlast nur im Leerlauf: Anflug & Gesten bleiben fluessig
+  if(FEATS10) return;
+  if(!gIdle()){ gSched(300); return; }
+  if(!WORLD50){ w50init(); if(proj) render(); gSched(400); return; }
+  w10init();
+  if(!FEATS10) gSched(250);
+  else if(proj) render();
+}
 function fineIdSet(){
   const fine=new Set();
   for(const a in FINE){ if(A2NUM[a]) fine.add(String(+A2NUM[a])); }
@@ -6997,12 +7007,12 @@ function w50init(){
     selFeats=out;
     window.gWorld50=WORLD50; window.gBorders50=BORDERS50;
   }catch(e){}
-  if(!w10T) w10T=setTimeout(w10init, 1200);   // 10m-Ausbau im Hintergrund nachladen
 }
 function w10init(){
   if(FEATS10 || !window.topojson || !window.d3 || !d3.geoCentroid) return;
+  if(!w10raw){ try{ w10raw=W10data(); }catch(e){} return; }   // Etappe 1: nur parsen
   try{
-    const T=W10data();
+    const T=w10raw;
     const o=T.objects.countries;
     const fine=fineIdSet();
     const feats={}, meta={}, sel={};
@@ -7018,10 +7028,11 @@ function w10init(){
       feats[id]=f.geometry; meta[id]=[c[0],c[1],r];
     }
     FEATS10=feats; META10=meta; selFeats=sel;  // Auswahl-Highlight steigt auf 10m um
+    w10raw=null;
     if(proj) render();
   }catch(e){}
 }
-function ensureSel(){ if(!selFeats) w50init(); }
+function ensureSel(){ if(!selFeats) gSched(50); }   // Vorlader respektiert den Leerlauf-Planer
 function selGeom(a2){
   if(FINE[a2]) return fineGeom(a2,'hi');
   if(selFeats) return (A2NUM[a2] && selFeats[A2NUM[a2]]) || null;
@@ -7031,7 +7042,7 @@ function selGeom(a2){
 window.lageGeom=selGeom; window.lageEnsureSel=ensureSel; window.lageD3=ensureD3;
 const svg=$('globeSvg');
 
-function build(){ proj=d3.geoOrthographic().translate([CX,CY]).clipAngle(90); grat=d3.geoGraticule().step([20,20])(); render(); if(!WORLD50) setTimeout(()=>{ w50init(); if(proj) render(); }, 30); }
+function build(){ proj=d3.geoOrthographic().translate([CX,CY]).clipAngle(90); grat=d3.geoGraticule().step([20,20])(); render(); gSched(250); }
 function render(){
   proj.rotate(rot).scale(scale);
   path=d3.geoPath(proj);
@@ -7162,6 +7173,20 @@ function identifyAt(px,py){
   if(Math.hypot(px-CX, py-CY) > scale) return;           // neben der Kugel getippt
   const ll=proj.invert([px,py]);
   if(!ll || isNaN(ll[0])) return;
+  // 1) Exakter Treffer: Punkt-im-Land (funktioniert in jeder Zoomstufe, auch am Landesrand)
+  if(selFeats && d3.geoContains){
+    const cand=[];
+    for(const c of DATA){
+      const d=d3.geoDistance(ll,[c.lon,c.lat])*180/Math.PI;
+      if(d < Math.max((CEXT[c.a2]||1), 3)) cand.push([d,c]);
+    }
+    cand.sort((a,b)=>a[0]-b[0]);
+    for(const q of cand.slice(0,25)){
+      const g=selGeom(q[1].a2);
+      if(g && d3.geoContains({type:'Feature',geometry:g}, ll)){ showInfo(q[1]); render(); return; }
+    }
+  }
+  // 2) Fallback: Naehe-Heuristik (Tipp knapp neben der Kueste, Punktstaaten)
   let best=null, bs=Infinity, bd=0;
   for(const c of DATA){
     const d=d3.geoDistance(ll,[c.lon,c.lat])*180/Math.PI;
