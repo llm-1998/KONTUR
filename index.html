@@ -2388,7 +2388,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.55 · Beta · 2026-12-13';
+const APP_VERSION = 'v2.57 · Beta · 2026-12-13';
 let qtype = store0('kontur.qtype') || 'shape';
 if(!['shape','flag','cap'].includes(qtype)) qtype='shape';
 { const qx=new URLSearchParams(location.search).get('qx');
@@ -4806,19 +4806,19 @@ function newsRender(){
     window.scrollTo(0, 0);
     [250,500,900].forEach(t=>setTimeout(kbPlace, t));
   }
-  function kbPlace(){
+  function kbPlace(instant){
     const w = wrapFor();
     if(!active || !w || !window.visualViewport) return;
     const vv = window.visualViewport;
-    const kb = window.innerHeight - vv.height - vv.offsetTop;
+    const kb = window.innerHeight - vv.height;        // Tastaturhoehe: scroll-unabhaengig, konstant solange offen
     if(kb < 120) return;
-    const avail = vv.height + vv.offsetTop;
-    w.style.top = Math.max(kbTopMin(), Math.round(avail - w.offsetHeight - 6)) + 'px';
+    if(instant) w.style.transition = 'none';          // beim Scroll-Folgen sofort springen statt gleiten
+    w.style.top = Math.max(kbTopMin(), Math.round(vv.offsetTop + vv.height - w.offsetHeight - 6)) + 'px';
   }
   function kbOff(){
     active = null;
     document.body.classList.remove('kbfix');
-    [wrap, mpWrap].forEach(w=>{ if(w){ w.style.top=''; w.style.bottom=''; } });
+    [wrap, mpWrap].forEach(w=>{ if(w){ w.style.top=''; w.style.bottom=''; w.style.transition=''; } });
   }
   ['guessInput','mpInput'].forEach(id=>{
     const el = document.getElementById(id);
@@ -4832,9 +4832,9 @@ function newsRender(){
       if(window.scrollY!==0) window.scrollTo(0,0);
       kbPlace();
     });
-    visualViewport.addEventListener('scroll', ()=>{ if(active) kbPlace(); });
+    visualViewport.addEventListener('scroll', ()=>{ if(active) kbPlace(true); });
   }
-  window.addEventListener('scroll', ()=>{ if(active) kbPlace(); }, {passive:true});
+  window.addEventListener('scroll', ()=>{ if(active) kbPlace(true); }, {passive:true});
 })();
 function sheetSnapApply(sh){
   if(!sh) return;
@@ -7187,8 +7187,15 @@ function identifyAt(px,py){
   if(selFeats && d3.geoContains){
     const cand=[];
     for(const c of DATA){
-      const d=d3.geoDistance(ll,[c.lon,c.lat])*180/Math.PI;
-      if(d < Math.max((CEXT[c.a2]||1), 3)) cand.push([d,c]);
+      const num=String(+(A2NUM[c.a2]||0));
+      const m=META10 && META10[num];
+      if(m){                                        // echter Umkreis aus der 10m-Geometrie (fasst auch Spitzbergen & Co.)
+        const d=d3.geoDistance(ll,[m[0],m[1]]);
+        if(d <= m[2]+0.03) cand.push([Math.max(0, d-m[2]*0.5), c]);
+      } else {
+        const d=d3.geoDistance(ll,[c.lon,c.lat])*180/Math.PI;
+        if(d < Math.max((CEXT[c.a2]||1), 3)) cand.push([d/57.3, c]);
+      }
     }
     cand.sort((a,b)=>a[0]-b[0]);
     for(const q of cand.slice(0,25)){
