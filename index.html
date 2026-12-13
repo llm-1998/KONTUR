@@ -395,6 +395,11 @@
   .inputrow .go{width:54px;flex-shrink:0;border:0;border-radius:15px;background:var(--ink);color:var(--bg);cursor:pointer;
     display:flex;align-items:center;justify-content:center}
   .inputrow .go:disabled{opacity:.35}
+  .g-clear{position:absolute;top:50%;transform:translateY(-50%);right:76px;width:30px;height:30px;
+    border:0;border-radius:50%;background:color-mix(in srgb, var(--ink) 12%, transparent);
+    color:var(--ink-soft);display:none;align-items:center;justify-content:center;padding:0;cursor:pointer;z-index:2}
+  .g-clear.show{display:flex}
+  #globeInput::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
 
   /* ---------- Result ---------- */
   .overlay{position:fixed;inset:0;background:var(--scrim);display:none;align-items:flex-end;justify-content:center;z-index:20}
@@ -1015,7 +1020,7 @@
     backdrop-filter:none;-webkit-backdrop-filter:none;z-index:41}
   body.glasshead #glossScreen .fb-sticky::after{display:none}
   body.scrolled .reg-searchwrap::after, body.scrolled .fb-sticky::after{opacity:0}
-  button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   button,[tabindex],input{scroll-margin-top:calc(72px + var(--sat));scroll-margin-bottom:calc(96px + var(--sab))}
   #frPill,#mpPill{background:color-mix(in srgb, var(--card) 72%, transparent);
     backdrop-filter:blur(14px) saturate(1.35);-webkit-backdrop-filter:blur(14px) saturate(1.35)}
@@ -1168,8 +1173,9 @@
 
   <!-- GLOBE -->
   <section class="screen" id="globeScreen">
-    <div class="inputrow" style="position:relative;margin-bottom:14px">
-      <input id="globeInput" type="search" enterkeyhint="search" placeholder="Weltglobus durchsuchen …" data-i18n-ph="globePh" autocomplete="off" autocorrect="off" spellcheck="false">
+    <div class="inputrow" style="position:relative;margin-top:4px;margin-bottom:14px">
+      <input id="globeInput" type="search" enterkeyhint="search" placeholder="Weltglobus durchsuchen …" data-i18n-ph="globePh" autocomplete="off" autocorrect="off" spellcheck="false" style="padding-right:46px">
+      <button class="g-clear" id="globeClear" type="button" aria-label="Eingabe löschen"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
       <button class="go" id="globeGo" disabled aria-label="Suchen">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       </button>
@@ -2380,7 +2386,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.53 · Beta · 2026-12-13';
+const APP_VERSION = 'v2.54 · Beta · 2026-12-13';
 let qtype = store0('kontur.qtype') || 'shape';
 if(!['shape','flag','cap'].includes(qtype)) qtype='shape';
 { const qx=new URLSearchParams(location.search).get('qx');
@@ -7286,12 +7292,15 @@ function focusCountry(c, rv){
 }
 
 /* Suche mit Vorschlägen */
-const gi=$('globeInput'), gs=$('globeSuggest'), gGo=$('globeGo');
+const gi=$('globeInput'), gs=$('globeSuggest'), gGo=$('globeGo'), gClr=$('globeClear');
+function gClrSync(){ gClr.classList.toggle('show', !!gi.value); }
+gClr.addEventListener('click', ()=>{ gi.value=''; gGo.disabled=true; gs.classList.remove('open'); gClrSync(); gi.focus(); });
 const gExact=v=>{ const t=v.trim(); return DATA.find(c=>fold(cname(c))===fold(t) || c.a2.toLowerCase()===t.toLowerCase()); };
-function gPick(c){ gi.value=cname(c); gs.classList.remove('open'); gGo.disabled=false; gi.blur(); ensureD3().then(()=>{ if(!inited){inited=true; build();} focusCountry(c); }); }
+function gPick(c){ gi.value=cname(c); gClrSync(); gs.classList.remove('open'); gGo.disabled=false; gi.blur(); ensureD3().then(()=>{ if(!inited){inited=true; build();} focusCountry(c); }); }
 gi.addEventListener('input', ()=>{
   const q=fold(gi.value.trim());
   gGo.disabled=!gExact(gi.value);
+  gClrSync();
   if(q.length<1){ gs.classList.remove('open'); return; }
   const hits=DATA.filter(c=>fold(cname(c)).includes(q) || c.a2.toLowerCase()===q || (ALIAS[c.a2]||'').includes(q))
     .sort((a,b)=>{
