@@ -676,6 +676,8 @@
   .lb-vec{width:min(92vw,560px);height:62vh;touch-action:none;user-select:none;-webkit-user-select:none;
     filter:drop-shadow(0 14px 40px rgba(0,0,0,.6))}
   .lb-vec[hidden]{display:none}
+  .lb-sep{width:min(86vw,520px);height:1px;margin:16px auto 0;flex:none;
+    background:color-mix(in srgb, var(--ink) 22%, transparent)}
   .lb-vec svg{width:100%;height:100%;display:block;touch-action:none}
   .flag-lb-x{position:absolute;top:calc(14px + var(--sat));right:16px;z-index:2;
     background:rgba(255,255,255,.12);border:none;color:#fff;font-size:17px;font-weight:700;
@@ -1050,6 +1052,7 @@
 <div class="flag-lb" id="flagLb" hidden>
   <button class="flag-lb-x" id="flagLbX" aria-label="Schließen">✕</button>
   <div class="flag-zoom" id="flagZoom"><div class="lb-vec" id="lbVecHost" hidden></div><img id="flagLbImg" alt="Flagge" draggable="false"><div id="lbCapDot" hidden></div><span class="qflag-emoji" id="flagLbEmoji" hidden></span></div>
+  <div class="lb-sep"></div>
   <div class="flag-lb-name" id="flagLbName"></div>
   <div class="flag-lb-hint" data-i18n="flagLbHint">Zwei Finger zum Zoomen · Tippen zum Schließen</div>
 </div>
@@ -2392,7 +2395,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.60 · Beta · 2026-12-14';
+const APP_VERSION = 'v2.61 · Beta · 2026-12-14';
 let qtype = store0('kontur.qtype') || 'shape';
 if(!['shape','flag','cap'].includes(qtype)) qtype='shape';
 { const qx=new URLSearchParams(location.search).get('qx');
@@ -7003,18 +7006,18 @@ const A2NUM={"AF":"4","EG":"818","AX":"248","AL":"8","DZ":"12","AS":"16","VI":"8
 let selFeats=null;
 let WORLD50=null, BORDERS50=null;
 const TERR=[
- {de:'Martinique',en:'Martinique',p:'FR',lon:-61.02,lat:14.64},
- {de:'Guadeloupe',en:'Guadeloupe',p:'FR',lon:-61.55,lat:16.25},
- {de:'Französisch-Guayana',en:'French Guiana',p:'FR',lon:-53.1,lat:4.0},
- {de:'Réunion',en:'Réunion',p:'FR',lon:55.53,lat:-21.13},
- {de:'Mayotte',en:'Mayotte',p:'FR',lon:45.15,lat:-12.83},
- {de:'Kanarische Inseln',en:'Canary Islands',p:'ES',lon:-15.6,lat:28.3},
- {de:'Madeira',en:'Madeira',p:'PT',lon:-16.95,lat:32.75},
- {de:'Azoren',en:'Azores',p:'PT',lon:-25.5,lat:37.8},
- {de:'Galápagos',en:'Galápagos',p:'EC',lon:-90.5,lat:-0.6},
- {de:'Hawaii',en:'Hawaii',p:'US',lon:-157.0,lat:20.5},
- {de:'Spitzbergen',en:'Svalbard',p:'NO',lon:16.0,lat:78.5},
- {de:'Alaska',en:'Alaska',p:'US',lon:-153,lat:64}
+ {de:'Martinique',en:'Martinique',p:'FR',lon:-61.02,lat:14.64,v:3},
+ {de:'Guadeloupe',en:'Guadeloupe',p:'FR',lon:-61.55,lat:16.25,v:4},
+ {de:'Französisch-Guayana',en:'French Guiana',p:'FR',lon:-53.1,lat:4.0,v:8},
+ {de:'Réunion',en:'Réunion',p:'FR',lon:55.53,lat:-21.13,v:3},
+ {de:'Mayotte',en:'Mayotte',p:'FR',lon:45.15,lat:-12.83,v:3},
+ {de:'Kanarische Inseln',en:'Canary Islands',p:'ES',lon:-15.6,lat:28.3,v:7},
+ {de:'Madeira',en:'Madeira',p:'PT',lon:-16.95,lat:32.75,v:3},
+ {de:'Azoren',en:'Azores',p:'PT',lon:-25.5,lat:37.8,v:8},
+ {de:'Galápagos',en:'Galápagos',p:'EC',lon:-90.5,lat:-0.6,v:6},
+ {de:'Hawaii',en:'Hawaii',p:'US',lon:-157.0,lat:20.5,v:10},
+ {de:'Spitzbergen',en:'Svalbard',p:'NO',lon:16.0,lat:78.5,v:9},
+ {de:'Alaska',en:'Alaska',p:'US',lon:-153,lat:64,v:18}
 ];
 let FEATS10=null, META10=null, w10raw=null, gIdleT=0;
 function gIdle(){ return !anim && !dragging && (performance.now()-zoomHotT>400); }
@@ -7316,10 +7319,10 @@ function focusCountry(c, rv){
   const ext=Math.max(CEXT[c.a2]||0.6, 0.35);
   // Landung auf Übersichtshöhe (Zoom um 2/3 reduziert): das Ziel liegt sichtbar in seiner
   // Großregion, der Marker zeigt es – tiefer geht es jederzeit manuell
-  const viewDeg = Math.min(26, Math.max(ext*1.5, 20)); // Obergrenze: auch Riesen bekommen ihren Anflug
+  const viewDeg = (rv&&rv.view) ? rv.view : Math.min(26, Math.max(ext*1.5, 20)); // rv.view: Uebersee-Direktanflug
   const radius=Math.min(viewDeg*Math.PI/180, 1);
   let targetScale=Math.max(BASE, Math.min(BASE*90, (0.62*CX)/Math.sin(radius)));
-  if(rv) targetScale=Math.max(BASE, BASE+(targetScale-BASE)*0.25);   // Revue: nur 25% des Anflug-Zooms
+  if(rv && !rv.view) targetScale=Math.max(BASE, BASE+(targetScale-BASE)*0.25);   // Revue: nur 25% des Anflug-Zooms (Uebersee fliegt voll an)
   let dLon=(-c.lon)-rot[0]; dLon=((dLon%360)+540)%360-180;  // kürzester Bogen, auch nach vielen Erdumdrehungen
   const dLat=(-c.lat)-rot[1];
   const dist=Math.hypot(dLon, dLat);                 // Flugstrecke in Grad
@@ -7371,10 +7374,24 @@ const gi=$('globeInput'), gs=$('globeSuggest'), gGo=$('globeGo'), gClr=$('globeC
 function gClrSync(){ gClr.classList.toggle('show', !!gi.value); }
 gClr.addEventListener('click', ()=>{ gi.value=''; gGo.disabled=true; gs.classList.remove('open'); gClrSync(); gi.focus(); });
 const gExact=v=>{ const t=v.trim(); return DATA.find(c=>fold(cname(c))===fold(t) || c.a2.toLowerCase()===t.toLowerCase()); };
+const gTerrExact=v=>{ const q=fold(v.trim()); return TERR.find(t=>fold(t.de)===q || fold(t.en)===q); };
+function gPickTerr(t){
+  gi.value=(lang==='de'?t.de:t.en); gClrSync();
+  gs.classList.remove('open'); gGo.disabled=false; gi.blur();
+  ensureD3().then(()=>{
+    if(!inited){ inited=true; build(); }
+    gLoadShow(false);
+    const synth={lon:t.lon, lat:t.lat, a2:t.p};
+    focusCountry(synth, {keep:true, view:t.v||6, done:()=>{
+      const pc=DATA.find(c=>c.a2===t.p);
+      if(pc){ showInfo(pc); render(); }
+    }});
+  });
+}
 function gPick(c){ gi.value=cname(c); gClrSync(); gs.classList.remove('open'); gGo.disabled=false; gi.blur(); ensureD3().then(()=>{ if(!inited){inited=true; build();} focusCountry(c); }); }
 gi.addEventListener('input', ()=>{
   const q=fold(gi.value.trim());
-  gGo.disabled=!gExact(gi.value);
+  gGo.disabled=!gExact(gi.value) && !gTerrExact(gi.value);
   gClrSync();
   if(q.length<1){ gs.classList.remove('open'); return; }
   const hits=DATA.filter(c=>fold(cname(c)).includes(q) || c.a2.toLowerCase()===q || (ALIAS[c.a2]||'').includes(q))
@@ -7384,8 +7401,19 @@ gi.addEventListener('input', ()=>{
       const as=fold(cname(a)).startsWith(q), bs=fold(cname(b)).startsWith(q);
       return as===bs ? cname(a).localeCompare(cname(b),lang) : (as?-1:1);
     }).slice(0,6);
-  if(!hits.length){ gs.classList.remove('open'); return; }
+  const thits=TERR.filter(t=>fold(t.de).includes(q)||fold(t.en).includes(q)).slice(0, hits.length?2:4);
+  if(!hits.length && !thits.length){ gs.classList.remove('open'); return; }
   gs.innerHTML='';
+  thits.forEach(t=>{
+    const b=document.createElement('button');
+    b.textContent=String.fromCodePoint(...[...t.p].map(ch=>127397+ch.charCodeAt(0)))+' '+(lang==='de'?t.de:t.en);
+    const chip=document.createElement('span');
+    chip.className='sugg-iso';
+    chip.textContent='→ '+t.p;
+    b.appendChild(chip);
+    b.onclick=()=>gPickTerr(t);
+    gs.appendChild(b);
+  });
   hits.forEach(c=>{
     const b=document.createElement('button');
     b.textContent=String.fromCodePoint(...[...c.a2].map(ch=>127397+ch.charCodeAt(0)))+' '+cname(c);
@@ -7414,11 +7442,11 @@ gi.addEventListener('keydown', e=>{
     if(open && gSugIdx>=0 && bs[gSugIdx]){ bs[gSugIdx].click(); return; }
     const c=gExact(gi.value);
     if(c) gPick(c);
-    else if(open && bs[0]) bs[0].click();
+    else { const t=gTerrExact(gi.value); if(t) gPickTerr(t); else if(open && bs[0]) bs[0].click(); }
   }
   if(e.key==='Escape') gs.classList.remove('open');
 });
-gGo.onclick=()=>{ const c=gExact(gi.value); if(c) gPick(c); };
+gGo.onclick=()=>{ const c=gExact(gi.value); if(c){ gPick(c); return; } const t=gTerrExact(gi.value); if(t) gPickTerr(t); };
 
 window.globeShow=(a2)=>{
   const c=DATA.find(x=>x.a2===a2);
