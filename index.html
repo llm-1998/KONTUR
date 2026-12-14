@@ -2395,7 +2395,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.62 · Beta · 2026-12-14';
+const APP_VERSION = 'v2.63 · Beta · 2026-12-14';
 let qtype = store0('kontur.qtype') || 'shape';
 if(!['shape','flag','cap'].includes(qtype)) qtype='shape';
 { const qx=new URLSearchParams(location.search).get('qx');
@@ -7192,6 +7192,7 @@ let vLon=0, vLat=0, vT=0;
 svg.addEventListener('pointerdown', e=>{ if(e.isPrimary && proj){ dragging=true; lx=e.clientX; ly=e.clientY; vLon=0; vLat=0; vT=performance.now(); cancelAnim(); try{svg.setPointerCapture(e.pointerId);}catch(_){}} });
 svg.addEventListener('pointermove', e=>{
   if(!dragging || !proj || !e.isPrimary) return;
+  if(!gMv){ if(Math.hypot(e.clientX-downX, e.clientY-downY)<5) return; gMv=true; lx=e.clientX; ly=e.clientY; }
   const k=0.28*BASE/scale;
   const dLon=(e.clientX-lx)*k, dLat=-(e.clientY-ly)*k;
   rot[0]+=dLon;
@@ -7218,8 +7219,8 @@ function glide(){
   };
   cancelAnim(); anim=requestAnimationFrame(step);
 }
-let tapT=0, tapX=0, tapY=0, downX=0, downY=0;
-svg.addEventListener('pointerdown', e=>{ if(e.isPrimary){ downX=e.clientX; downY=e.clientY; } });
+let tapT=0, tapX=0, tapY=0, downX=0, downY=0, gMv=false;
+svg.addEventListener('pointerdown', e=>{ if(e.isPrimary){ downX=e.clientX; downY=e.clientY; gMv=false; } });
 function svgPoint(e){
   const r=svg.getBoundingClientRect();
   return [(e.clientX-r.left)*400/r.width, (e.clientY-r.top)*400/r.height];
@@ -7283,11 +7284,11 @@ function gDbg(weg){
 }
 svg.addEventListener('pointerup', e=>{
   dragging=false;
-  if(!anim) render();
+  if(!anim && gMv) render();                         // nur nach echtem Ziehen neu zeichnen – pure Tipps bleiben jankfrei
   if(!e.isPrimary) return;
   if(Math.hypot(e.clientX-downX, e.clientY-downY) > 18) { tapT=0; glide(); return; }  // war ein Zieh-Vorgang: ausgleiten
-  const now=performance.now();
-  if(now-tapT<350 && Math.hypot(e.clientX-tapX, e.clientY-tapY)<32){
+  const now=e.timeStamp||performance.now();          // echter Beruehrungszeitpunkt, immun gegen Render-Ruckler
+  if(now-tapT<400 && Math.hypot(e.clientX-tapX, e.clientY-tapY)<36){
     tapT=0;
     const [px,py]=svgPoint(e);
     identifyAt(px,py);
