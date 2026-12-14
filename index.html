@@ -2392,7 +2392,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.58 · Beta · 2026-12-14';
+const APP_VERSION = 'v2.59 · Beta · 2026-12-14';
 let qtype = store0('kontur.qtype') || 'shape';
 if(!['shape','flag','cap'].includes(qtype)) qtype='shape';
 { const qx=new URLSearchParams(location.search).get('qx');
@@ -7009,8 +7009,10 @@ const TERR=[
 let FEATS10=null, META10=null, w10raw=null, gIdleT=0;
 function gIdle(){ return !anim && !dragging && (performance.now()-zoomHotT>400); }
 function gSched(ms){ if(FEATS10) return; clearTimeout(gIdleT); gIdleT=setTimeout(gIdleInit, ms); }
+let gTries=0;
 function gIdleInit(){                         // Schwerlast nur im Leerlauf: Anflug & Gesten bleiben fluessig
-  if(FEATS10) return;
+  if(FEATS10 || gTries>40) return;
+  gTries++;
   if(!gIdle()){ gSched(300); return; }
   if(!WORLD50){ w50init(); if(proj) render(); gSched(400); return; }
   w10init();
@@ -7022,6 +7024,7 @@ function fineIdSet(){
   for(const a in FINE){ if(A2NUM[a]) fine.add(String(+A2NUM[a])); }
   return fine;
 }
+let gInitErr='';
 function w50init(){
   if(WORLD50 || !window.topojson) return;
   try{
@@ -7034,7 +7037,7 @@ function w50init(){
     for(const f of topojson.feature(T, o).features) out[String(+f.id)]=f.geometry;
     selFeats=out;
     window.gWorld50=WORLD50; window.gBorders50=BORDERS50;
-  }catch(e){}
+  }catch(e){ gInitErr='50m: '+(e&&e.message||e); }
 }
 function w10init(){
   if(FEATS10 || !window.topojson || !window.d3 || !d3.geoCentroid) return;
@@ -7058,7 +7061,7 @@ function w10init(){
     FEATS10=feats; META10=meta; selFeats=sel;  // Auswahl-Highlight steigt auf 10m um
     w10raw=null;
     if(proj) render();
-  }catch(e){}
+  }catch(e){ gInitErr='10m: '+(e&&e.message||e); }
 }
 function ensureSel(){ if(!selFeats) gSched(50); }   // Vorlader respektiert den Leerlauf-Planer
 function selGeom(a2){
@@ -7214,6 +7217,7 @@ function identifyAt(px,py){
   if(Math.hypot(px-CX, py-CY) > scale) return;           // neben der Kugel getippt
   const ll=proj.invert([px,py]);
   if(!ll || isNaN(ll[0])) return;
+  if(!selFeats && window.topojson){ try{ w50init(); }catch(e){} }   // Notstart: lieber 150 ms warten als raten
   // 1) Exakter Treffer: Punkt-im-Land (funktioniert in jeder Zoomstufe, auch am Landesrand)
   if(selFeats && d3.geoContains){
     const cand=[];
@@ -7231,7 +7235,7 @@ function identifyAt(px,py){
     cand.sort((a,b)=>a[0]-b[0]);
     for(const q of cand.slice(0,25)){
       const g=selGeom(q[1].a2);
-      if(g && d3.geoContains({type:'Feature',geometry:g}, ll)){ showInfo(q[1]); render(); return; }
+      if(g && d3.geoContains({type:'Feature',geometry:g}, ll)){ gDbg('Fläche'); showInfo(q[1]); render(); return; }
     }
     for(const R of [8,14]){                                 // Fettfinger: Ringe um den Tipp-Punkt
       for(let a=0;a<360;a+=45){
@@ -7239,7 +7243,7 @@ function identifyAt(px,py){
         if(!ll2 || isNaN(ll2[0])) continue;
         for(const q of cand.slice(0,12)){
           const g=selGeom(q[1].a2);
-          if(g && d3.geoContains({type:'Feature',geometry:g}, ll2)){ showInfo(q[1]); render(); return; }
+          if(g && d3.geoContains({type:'Feature',geometry:g}, ll2)){ gDbg('Ring'); showInfo(q[1]); render(); return; }
         }
       }
     }
@@ -7252,7 +7256,16 @@ function identifyAt(px,py){
     const sc=d/(half+2);                                  // +2°: kleine Länder bleiben konkurrenzfähig
     if(sc<bs){ bs=sc; best=c; bd=d; }
   }
-  if(best && bs<1.3 && bd < Math.max((CEXT[best.a2]||1)*0.6, 10)){ showInfo(best); render(); }
+  if(best && bs<1.3 && bd < Math.max((CEXT[best.a2]||1)*0.6, 10)){ gDbg('Nähe'); showInfo(best); render(); }
+  else gDbg('kein Treffer');
+}
+function gDbg(weg){
+  if(!document.documentElement.classList.contains('nerd')) return;
+  const el=$('toast');
+  el.textContent='Globus-Auswahl: '+weg+(selFeats?'':' · Flächen fehlen!')+(typeof gInitErr==='string'&&gInitErr?' · '+gInitErr:'');
+  el.classList.add('show');
+  clearTimeout(window.__gDbgT);
+  window.__gDbgT=setTimeout(()=>el.classList.remove('show'), 2200);
 }
 svg.addEventListener('pointerup', e=>{
   dragging=false;
