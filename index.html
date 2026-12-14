@@ -197,6 +197,9 @@
   #gCaps text{font-size:9.5px;font-weight:700;fill:var(--ink);
     paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}
   #gCaps .iso{font-size:8.5px;font-weight:800;fill:var(--ink-soft);letter-spacing:.06em}
+  #gTerr text{font-size:9px;font-weight:700;fill:var(--ink-soft);text-anchor:middle;
+    paint-order:stroke;stroke:var(--bg);stroke-width:2.4px;stroke-linejoin:round}
+  #gTerr .tp{font-size:7.8px;font-weight:600;letter-spacing:.02em}
   #gMark .ring{fill:none;stroke:var(--accent);stroke-width:2.5}
   #gMark .dot{fill:var(--accent)}
   .globe-panel{display:flex;gap:16px;align-items:center;margin-top:14px;
@@ -1190,6 +1193,7 @@
         <g opacity=".88"><path id="gLand"/><path id="gFine"/></g>
         <path id="gSel"/>
         <path id="gBorders"/>
+        <g id="gTerr"></g>
         <g id="gCaps"></g>
         <g id="gRev"></g>
         <g id="gMark" style="display:none">
@@ -2388,7 +2392,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.57 · Beta · 2026-12-13';
+const APP_VERSION = 'v2.58 · Beta · 2026-12-14';
 let qtype = store0('kontur.qtype') || 'shape';
 if(!['shape','flag','cap'].includes(qtype)) qtype='shape';
 { const qx=new URLSearchParams(location.search).get('qx');
@@ -6988,6 +6992,20 @@ let rot=[-10,-38], scale=BASE, proj=null, path=null, grat=null, focus=null;
 const A2NUM={"AF":"4","EG":"818","AX":"248","AL":"8","DZ":"12","AS":"16","VI":"850","AD":"20","AO":"24","AI":"660","AG":"28","GQ":"226","AR":"32","AM":"51","AW":"533","AZ":"31","ET":"231","AU":"36","BS":"44","BH":"48","BD":"50","BB":"52","BY":"112","BE":"56","BZ":"84","BJ":"204","BM":"60","BT":"64","BO":"68","BA":"70","BW":"72","BR":"76","VG":"92","IO":"86","BN":"96","BG":"100","BF":"854","BI":"108","CL":"152","CN":"156","CK":"184","CR":"188","CW":"531","DK":"208","DE":"276","DM":"212","DO":"214","DJ":"262","EC":"218","SV":"222","CI":"384","ER":"232","EE":"233","SZ":"748","FK":"238","FO":"234","FJ":"242","FI":"246","FR":"250","PF":"258","GA":"266","GM":"270","GE":"268","GH":"288","GD":"308","GR":"300","GL":"304","GU":"316","GT":"320","GG":"831","GN":"324","GW":"624","GY":"328","HT":"332","HN":"340","HK":"344","IN":"356","ID":"360","IM":"833","IQ":"368","IR":"364","IE":"372","IS":"352","IL":"376","IT":"380","JM":"388","JP":"392","YE":"887","JE":"832","JO":"400","KY":"136","KH":"116","CM":"120","CA":"124","CV":"132","KZ":"398","QA":"634","KE":"404","KG":"417","KI":"296","CO":"170","KM":"174","CD":"180","HR":"191","CU":"192","KW":"414","LA":"418","LS":"426","LV":"428","LB":"422","LR":"430","LY":"434","LI":"438","LT":"440","LU":"442","MO":"446","MG":"450","MW":"454","MY":"458","MV":"462","ML":"466","MT":"470","MA":"504","MH":"584","MR":"478","MU":"480","MX":"484","FM":"583","MD":"498","MC":"492","MN":"496","ME":"499","MS":"500","MZ":"508","MM":"104","NA":"516","NR":"520","NP":"524","NC":"540","NZ":"554","NI":"558","NL":"528","NE":"562","NG":"566","NU":"570","KP":"408","MP":"580","MK":"807","NF":"574","NO":"578","OM":"512","AT":"40","TL":"626","PK":"586","PW":"585","PA":"591","PG":"598","PY":"600","PE":"604","PH":"608","PL":"616","PT":"620","PR":"630","CG":"178","RW":"646","RO":"642","RU":"643","BL":"652","MF":"663","PM":"666","SB":"90","ZM":"894","WS":"882","SM":"674","ST":"678","SA":"682","SE":"752","CH":"756","SN":"686","RS":"688","SC":"690","SL":"694","ZW":"716","SG":"702","SX":"534","SK":"703","SI":"705","SO":"706","ES":"724","LK":"144","SH":"654","KN":"659","LC":"662","VC":"670","PS":"275","ZA":"710","SD":"729","KR":"410","SS":"728","SR":"740","SY":"760","TJ":"762","TW":"158","TZ":"834","TH":"764","TG":"768","TO":"776","TT":"780","TD":"148","CZ":"203","TN":"788","TR":"792","TM":"795","TC":"796","UG":"800","UA":"804","HU":"348","UY":"858","UZ":"860","VU":"548","VA":"336","VE":"862","AE":"784","US":"840","GB":"826","VN":"704","WF":"876","EH":"732","CF":"140","CY":"196"};
 let selFeats=null;
 let WORLD50=null, BORDERS50=null;
+const TERR=[
+ {de:'Martinique',en:'Martinique',p:'FR',lon:-61.02,lat:14.64},
+ {de:'Guadeloupe',en:'Guadeloupe',p:'FR',lon:-61.55,lat:16.25},
+ {de:'Französisch-Guayana',en:'French Guiana',p:'FR',lon:-53.1,lat:4.0},
+ {de:'Réunion',en:'Réunion',p:'FR',lon:55.53,lat:-21.13},
+ {de:'Mayotte',en:'Mayotte',p:'FR',lon:45.15,lat:-12.83},
+ {de:'Kanarische Inseln',en:'Canary Islands',p:'ES',lon:-15.6,lat:28.3},
+ {de:'Madeira',en:'Madeira',p:'PT',lon:-16.95,lat:32.75},
+ {de:'Azoren',en:'Azores',p:'PT',lon:-25.5,lat:37.8},
+ {de:'Galápagos',en:'Galápagos',p:'EC',lon:-90.5,lat:-0.6},
+ {de:'Hawaii',en:'Hawaii',p:'US',lon:-157.0,lat:20.5},
+ {de:'Spitzbergen',en:'Svalbard',p:'NO',lon:16.0,lat:78.5},
+ {de:'Alaska',en:'Alaska',p:'US',lon:-153,lat:64}
+];
 let FEATS10=null, META10=null, w10raw=null, gIdleT=0;
 function gIdle(){ return !anim && !dragging && (performance.now()-zoomHotT>400); }
 function gSched(ms){ if(FEATS10) return; clearTimeout(gIdleT); gIdleT=setTimeout(gIdleInit, ms); }
@@ -7089,6 +7107,19 @@ function render(){
     $('gSel').setAttribute('d', sd);
   }
   if(!deepDone) $('gBorders').setAttribute('d', path(hiW?BORDERS50:BORDERS)||'');
+  let th='';
+  if(scale > BASE*2.6){
+    const vcT=[-rot[0],-rot[1]];
+    for(const t of TERR){
+      if(d3.geoDistance([t.lon,t.lat],vcT) > 1.35) continue;
+      const pT=proj([t.lon,t.lat]);
+      if(!pT) continue;
+      const nm=(lang==='de')?t.de:t.en;
+      const pc=DATA.find(c=>c.a2===t.p);
+      th+=`<text x="${pT[0].toFixed(1)}" y="${pT[1].toFixed(1)}"><tspan x="${pT[0].toFixed(1)}">${nm}</tspan><tspan class="tp" x="${pT[0].toFixed(1)}" dy="10">(${pc?cname(pc):t.p})</tspan></text>`;
+    }
+  }
+  $('gTerr').innerHTML=th;
   const gc=$('gCaps');
   if(scale >= BASE*3){
     // Sanftes Einblenden: ab Faktor 3 zart, bis Faktor 10 voll deckend
@@ -7202,6 +7233,16 @@ function identifyAt(px,py){
       const g=selGeom(q[1].a2);
       if(g && d3.geoContains({type:'Feature',geometry:g}, ll)){ showInfo(q[1]); render(); return; }
     }
+    for(const R of [8,14]){                                 // Fettfinger: Ringe um den Tipp-Punkt
+      for(let a=0;a<360;a+=45){
+        const ll2=proj.invert([px+R*Math.cos(a*Math.PI/180), py+R*Math.sin(a*Math.PI/180)]);
+        if(!ll2 || isNaN(ll2[0])) continue;
+        for(const q of cand.slice(0,12)){
+          const g=selGeom(q[1].a2);
+          if(g && d3.geoContains({type:'Feature',geometry:g}, ll2)){ showInfo(q[1]); render(); return; }
+        }
+      }
+    }
   }
   // 2) Fallback: Naehe-Heuristik (Tipp knapp neben der Kueste, Punktstaaten)
   let best=null, bs=Infinity, bd=0;
@@ -7217,9 +7258,9 @@ svg.addEventListener('pointerup', e=>{
   dragging=false;
   if(!anim) render();
   if(!e.isPrimary) return;
-  if(Math.hypot(e.clientX-downX, e.clientY-downY) > 12) { tapT=0; glide(); return; }  // war ein Zieh-Vorgang: ausgleiten
+  if(Math.hypot(e.clientX-downX, e.clientY-downY) > 18) { tapT=0; glide(); return; }  // war ein Zieh-Vorgang: ausgleiten
   const now=performance.now();
-  if(now-tapT<350 && Math.hypot(e.clientX-tapX, e.clientY-tapY)<24){
+  if(now-tapT<350 && Math.hypot(e.clientX-tapX, e.clientY-tapY)<32){
     tapT=0;
     const [px,py]=svgPoint(e);
     identifyAt(px,py);
