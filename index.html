@@ -2395,7 +2395,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.63 · Beta · 2026-12-14';
+const APP_VERSION = 'v2.64 · Beta · 2026-12-14';
 let qtype = store0('kontur.qtype') || 'shape';
 if(!['shape','flag','cap'].includes(qtype)) qtype='shape';
 { const qx=new URLSearchParams(location.search).get('qx');
@@ -7060,8 +7060,9 @@ function w10init(){
     const o=T.objects.countries;
     const fine=fineIdSet();
     const feats={}, meta={}, sel={};
+    let anon=0;                                // ID-lose Gebiete (Kosovo, Somaliland, Nordzypern): eigene Schluessel statt NaN-Kollision
     for(const f of topojson.feature(T, o).features){
-      const id=String(+f.id);
+      const id=(f.id==null)?('x'+(anon++)):String(+f.id);
       sel[id]=f.geometry;
       if(fine.has(id)) continue;               // Detail-Zwerge zeichnet gFine
       const c=d3.geoCentroid(f), b=d3.geoBounds(f);
