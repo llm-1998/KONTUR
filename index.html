@@ -2392,7 +2392,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.59 · Beta · 2026-12-14';
+const APP_VERSION = 'v2.60 · Beta · 2026-12-14';
 let qtype = store0('kontur.qtype') || 'shape';
 if(!['shape','flag','cap'].includes(qtype)) qtype='shape';
 { const qx=new URLSearchParams(location.search).get('qx');
@@ -2942,7 +2942,7 @@ function saveDaily(win){
   });
   if(finished) bumpStreak();   // Anker: abgeschlossene Tages-Challenge, Ergebnis egal
 }
-function dsKey(ms){ const x=new Date(ms); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); }
+function dsKey(ms){ return new Date(ms).toISOString().slice(0,10); }   // Challenge-Kalender (UTC) – ein Raster fuer Tag UND Serie
 function bumpStreak(){
   const s=store.get('kontur.dstreak')||{n:0,last:''};
   const today=dsKey(Date.now());
@@ -2961,6 +2961,16 @@ function orbitSync(){
   if(alive) $('orbitN').textContent=s.n;
 }
 orbitSync();
+(function(){                                   // Serien-Reparatur: kontur-app.com/?streak=14
+  const m=/[?&]streak=(\d{1,4})/.exec(location.search);
+  if(!m || !+m[1]) return;
+  const n=+m[1], today=todayKey();
+  const d=store.get('kontur.daily');
+  const last=(d && d.date===today && d.finished) ? today : dsKey(Date.now()-86400000);
+  store.set('kontur.dstreak', {n:n, last:last});
+  if(n > (store0('kontur.dsbest')||0)) store.set('kontur.dsbest', n);
+  orbitSync();
+})();
 
 let gLoadTimer=0, gLoadIdx=0;
 function gLoadShow(on){
