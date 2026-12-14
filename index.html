@@ -676,7 +676,7 @@
   .lb-vec{width:min(92vw,560px);height:62vh;touch-action:none;user-select:none;-webkit-user-select:none;
     filter:drop-shadow(0 14px 40px rgba(0,0,0,.6))}
   .lb-vec[hidden]{display:none}
-  .lb-sep{width:min(86vw,520px);height:1px;margin:16px auto 0;flex:none;
+  .lb-sep{width:min(86vw,520px);height:1px;margin:-8px auto 0;flex:none;
     background:color-mix(in srgb, var(--ink) 22%, transparent)}
   .lb-vec svg{width:100%;height:100%;display:block;touch-action:none}
   .flag-lb-x{position:absolute;top:calc(14px + var(--sat));right:16px;z-index:2;
@@ -2395,7 +2395,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.61 · Beta · 2026-12-14';
+const APP_VERSION = 'v2.62 · Beta · 2026-12-14';
 let qtype = store0('kontur.qtype') || 'shape';
 if(!['shape','flag','cap'].includes(qtype)) qtype='shape';
 { const qx=new URLSearchParams(location.search).get('qx');
@@ -7231,32 +7231,33 @@ function identifyAt(px,py){
   const ll=proj.invert([px,py]);
   if(!ll || isNaN(ll[0])) return;
   if(!selFeats && window.topojson){ try{ w50init(); }catch(e){} }   // Notstart: lieber 150 ms warten als raten
-  // 1) Exakter Treffer: Punkt-im-Land (funktioniert in jeder Zoomstufe, auch am Landesrand)
+  window.__gIdT=performance.now();
+  // 1) Exakter Treffer: Punkt-im-Land. Reihenfolge: kleine Laender zuerst – die Pruefung
+  //    gegen Giganten (USA von Alaska bis Puerto Rico) ist teuer und fast nie der Treffer.
   if(selFeats && d3.geoContains){
     const cand=[];
     for(const c of DATA){
       const num=String(+(A2NUM[c.a2]||0));
       const m=META10 && META10[num];
-      if(m){                                        // echter Umkreis aus der 10m-Geometrie (fasst auch Spitzbergen & Co.)
-        const d=d3.geoDistance(ll,[m[0],m[1]]);
-        if(d <= m[2]+0.03) cand.push([Math.max(0, d-m[2]*0.5), c]);
-      } else {
-        const d=d3.geoDistance(ll,[c.lon,c.lat])*180/Math.PI;
-        if(d < Math.max((CEXT[c.a2]||1), 3)) cand.push([d/57.3, c]);
-      }
+      const ctr = m ? [m[0],m[1]] : [c.lon,c.lat];
+      const r = m ? m[2] : Math.max((CEXT[c.a2]||1),3)/114;   // Radius in rad
+      const d = d3.geoDistance(ll, ctr);
+      if(d > r+0.03) continue;
+      cand.push({ins: d<=r?0:1, r:r, d:d, c:c});
     }
-    cand.sort((a,b)=>a[0]-b[0]);
+    cand.sort((a,b)=> a.ins-b.ins || a.r-b.r || a.d-b.d);
     for(const q of cand.slice(0,25)){
-      const g=selGeom(q[1].a2);
-      if(g && d3.geoContains({type:'Feature',geometry:g}, ll)){ gDbg('Fläche'); showInfo(q[1]); render(); return; }
+      const g=selGeom(q.c.a2);
+      if(g && d3.geoContains({type:'Feature',geometry:g}, ll)){ gDbg('Fläche'); showInfo(q.c); render(); return; }
     }
-    for(const R of [8,14]){                                 // Fettfinger: Ringe um den Tipp-Punkt
+    const ringC=cand.filter(q=>q.r<0.12).slice(0,10);        // Fettfinger nur fuer kleine Ziele
+    for(const R of [8,14]){
       for(let a=0;a<360;a+=45){
         const ll2=proj.invert([px+R*Math.cos(a*Math.PI/180), py+R*Math.sin(a*Math.PI/180)]);
         if(!ll2 || isNaN(ll2[0])) continue;
-        for(const q of cand.slice(0,12)){
-          const g=selGeom(q[1].a2);
-          if(g && d3.geoContains({type:'Feature',geometry:g}, ll2)){ gDbg('Ring'); showInfo(q[1]); render(); return; }
+        for(const q of ringC){
+          const g=selGeom(q.c.a2);
+          if(g && d3.geoContains({type:'Feature',geometry:g}, ll2)){ gDbg('Ring'); showInfo(q.c); render(); return; }
         }
       }
     }
@@ -7275,7 +7276,7 @@ function identifyAt(px,py){
 function gDbg(weg){
   if(!document.documentElement.classList.contains('nerd')) return;
   const el=$('toast');
-  el.textContent='Globus-Auswahl: '+weg+(selFeats?'':' · Flächen fehlen!')+(typeof gInitErr==='string'&&gInitErr?' · '+gInitErr:'');
+  el.textContent='Globus-Auswahl: '+weg+' · '+Math.round(performance.now()-(window.__gIdT||performance.now()))+' ms'+(selFeats?'':' · Flächen fehlen!')+(typeof gInitErr==='string'&&gInitErr?' · '+gInitErr:'');
   el.classList.add('show');
   clearTimeout(window.__gDbgT);
   window.__gDbgT=setTimeout(()=>el.classList.remove('show'), 2200);
@@ -7343,7 +7344,7 @@ function focusCountry(c, rv){
   const D0 = from[2]-outScale > BASE*0.1 ? 600+300*Math.min(1,(from[2]-outScale)/(from[2]-BASE+1e-6)) : 0;
   const D1 = 1700+300*far;
   const D2 = 2100+500*Math.min(1,(targetScale-outScale)/(targetScale-BASE+1e-6));
-  const RK=rv?0.45:1, T0=D0*RK, T1=D1*RK, T2=D2*RK;   // Revue fliegt zackiger
+  const RK=(rv&&!rv.view)?0.45:1, T0=D0*RK, T1=D1*RK, T2=D2*RK;   // Revue fliegt zackiger
   const t0=performance.now();
   const ease=t=>t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
   cancelAnim();
