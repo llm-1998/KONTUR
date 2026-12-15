@@ -2395,7 +2395,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.64 · Beta · 2026-12-14';
+const APP_VERSION = 'v2.65 · Beta · 2026-12-15';
 let qtype = store0('kontur.qtype') || 'shape';
 if(!['shape','flag','cap'].includes(qtype)) qtype='shape';
 { const qx=new URLSearchParams(location.search).get('qx');
@@ -7275,6 +7275,14 @@ function identifyAt(px,py){
   if(best && bs<1.3 && bd < Math.max((CEXT[best.a2]||1)*0.6, 10)){ gDbg('Nähe'); showInfo(best); render(); }
   else gDbg('kein Treffer');
 }
+function gDbgRaw(txt){
+  if(!document.documentElement.classList.contains('nerd')) return;
+  const el=$('toast');
+  el.textContent=txt;
+  el.classList.add('show');
+  clearTimeout(window.__gDbgT);
+  window.__gDbgT=setTimeout(()=>el.classList.remove('show'), 1500);
+}
 function gDbg(weg){
   if(!document.documentElement.classList.contains('nerd')) return;
   const el=$('toast');
@@ -7287,13 +7295,17 @@ svg.addEventListener('pointerup', e=>{
   dragging=false;
   if(!anim && gMv) render();                         // nur nach echtem Ziehen neu zeichnen – pure Tipps bleiben jankfrei
   if(!e.isPrimary) return;
-  if(Math.hypot(e.clientX-downX, e.clientY-downY) > 18) { tapT=0; glide(); return; }  // war ein Zieh-Vorgang: ausgleiten
+  const drag=Math.hypot(e.clientX-downX, e.clientY-downY);
+  if(drag > 18) { tapT=0; gDbgRaw('Zieh-Geste · '+Math.round(drag)+' px'); glide(); return; }  // war ein Zieh-Vorgang: ausgleiten
   const now=e.timeStamp||performance.now();          // echter Beruehrungszeitpunkt, immun gegen Render-Ruckler
   if(now-tapT<400 && Math.hypot(e.clientX-tapX, e.clientY-tapY)<36){
     tapT=0;
     const [px,py]=svgPoint(e);
     identifyAt(px,py);
-  } else { tapT=now; tapX=e.clientX; tapY=e.clientY; }
+  } else {
+    gDbgRaw(tapT ? ('Tipp · Δ '+Math.round(now-tapT)+' ms'+(Math.hypot(e.clientX-tapX,e.clientY-tapY)>=36?' · Abstand '+Math.round(Math.hypot(e.clientX-tapX,e.clientY-tapY))+' px':' · Fenster verpasst')) : 'Tipp 1');
+    tapT=now; tapX=e.clientX; tapY=e.clientY;
+  }
 });
 svg.addEventListener('pointercancel', ()=>dragging=false);
 svg.addEventListener('wheel', e=>{ if(!proj) return; e.preventDefault(); zoomHot(); setScale(scale*Math.pow(1.0015,-e.deltaY)); cancelAnim(); render(); }, {passive:false});
