@@ -185,7 +185,9 @@
   #globeScreen.fromtrain .gp-icons{display:none}
   .globe-wrap{position:relative;background:var(--card);border:1.5px solid var(--line);
     border-radius:var(--radius);overflow:hidden;isolation:isolate;transform:translateZ(0)}
-  #globeSvg{display:block;width:100%;height:auto;touch-action:none;cursor:grab;border-radius:inherit}
+  #globeSvg{display:block;width:100%;height:auto;touch-action:none;cursor:grab;border-radius:inherit;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  #gCaps,#gTerr,#gMark{pointer-events:none}          /* Labels fangen keine Tipps und keine iOS-Textauswahl */
   #globeSvg:active{cursor:grabbing}
   #gSphere{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
   #gGrat{fill:none;stroke:var(--line);stroke-width:.7;opacity:.85}
@@ -2395,7 +2397,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.66 · Beta · 2026-12-15';
+const APP_VERSION = 'v2.67 · Beta · 2026-12-15';
 let qtype = store0('kontur.qtype') || 'shape';
 if(!['shape','flag','cap'].includes(qtype)) qtype='shape';
 { const qx=new URLSearchParams(location.search).get('qx');
