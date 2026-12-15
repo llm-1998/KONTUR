@@ -2397,7 +2397,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.56 · Beta · 2026-12-15';
+const APP_VERSION = 'v2.57 · Beta · 2026-12-15';
 let qtype = store0('kontur.qtype') || 'shape';
 if(!['shape','flag','cap'].includes(qtype)) qtype='shape';
 { const qx=new URLSearchParams(location.search).get('qx');
@@ -7049,7 +7049,10 @@ function w50init(){
     WORLD50=topojson.merge(T, o.geometries.filter(g=>!fine.has(String(+g.id))));
     BORDERS50=topojson.mesh(T, o, (a,b)=>a!==b);
     const out={};
-    for(const f of topojson.feature(T, o).features) out[String(+f.id)]=f.geometry;
+    for(const f of topojson.feature(T, o).features){
+      const k=String(+f.id);
+      out[k]=out[k] ? {type:'GeometryCollection',geometries:(out[k].type==='GeometryCollection'?out[k].geometries:[out[k]]).concat([f.geometry])} : f.geometry;
+    }
     selFeats=out;
     window.gWorld50=WORLD50; window.gBorders50=BORDERS50;
   }catch(e){ gInitErr='50m: '+(e&&e.message||e); }
@@ -7065,14 +7068,15 @@ function w10init(){
     let anon=0;                                // ID-lose Gebiete (Kosovo, Somaliland, Nordzypern): eigene Schluessel statt NaN-Kollision
     for(const f of topojson.feature(T, o).features){
       const id=(f.id==null)?('x'+(anon++)):String(+f.id);
-      sel[id]=f.geometry;
+      sel[id]=sel[id] ? {type:'GeometryCollection',geometries:(sel[id].type==='GeometryCollection'?sel[id].geometries:[sel[id]]).concat([f.geometry])} : f.geometry;
       if(fine.has(id)) continue;               // Detail-Zwerge zeichnet gFine
-      const c=d3.geoCentroid(f), b=d3.geoBounds(f);
+      const gf={type:'Feature',geometry:sel[id]};   // ggf. Fusion: Australien + Ashmore teilen sich die ISO 036
+      const c=d3.geoCentroid(gf), b=d3.geoBounds(gf);
       let r=0;
       [[b[0][0],b[0][1]],[b[1][0],b[1][1]],[b[0][0],b[1][1]],[b[1][0],b[0][1]]].forEach(q=>{
         r=Math.max(r, d3.geoDistance(c,q));
       });
-      feats[id]=f.geometry; meta[id]=[c[0],c[1],r];
+      feats[id]=sel[id]; meta[id]=[c[0],c[1],r];
     }
     FEATS10=feats; META10=meta; selFeats=sel;  // Auswahl-Highlight steigt auf 10m um
     w10raw=null;
