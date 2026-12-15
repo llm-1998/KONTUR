@@ -2395,7 +2395,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.65 · Beta · 2026-12-15';
+const APP_VERSION = 'v2.66 · Beta · 2026-12-15';
 let qtype = store0('kontur.qtype') || 'shape';
 if(!['shape','flag','cap'].includes(qtype)) qtype='shape';
 { const qx=new URLSearchParams(location.search).get('qx');
@@ -7220,8 +7220,8 @@ function glide(){
   };
   cancelAnim(); anim=requestAnimationFrame(step);
 }
-let tapT=0, tapX=0, tapY=0, downX=0, downY=0, gMv=false;
-svg.addEventListener('pointerdown', e=>{ if(e.isPrimary){ downX=e.clientX; downY=e.clientY; gMv=false; } });
+let tapT=0, tapX=0, tapY=0, downX=0, downY=0, gMv=false, dnPts={}, pinchDid=false;
+svg.addEventListener('pointerdown', e=>{ dnPts[e.pointerId]=[e.clientX,e.clientY]; if(e.isPrimary){ downX=e.clientX; downY=e.clientY; gMv=false; } });
 function svgPoint(e){
   const r=svg.getBoundingClientRect();
   return [(e.clientX-r.left)*400/r.width, (e.clientY-r.top)*400/r.height];
@@ -7294,9 +7294,10 @@ function gDbg(weg){
 svg.addEventListener('pointerup', e=>{
   dragging=false;
   if(!anim && gMv) render();                         // nur nach echtem Ziehen neu zeichnen – pure Tipps bleiben jankfrei
-  if(!e.isPrimary) return;
-  const drag=Math.hypot(e.clientX-downX, e.clientY-downY);
-  if(drag > 18) { tapT=0; gDbgRaw('Zieh-Geste · '+Math.round(drag)+' px'); glide(); return; }  // war ein Zieh-Vorgang: ausgleiten
+  const d0=dnPts[e.pointerId]; delete dnPts[e.pointerId];
+  if(pinchDid){ tapT=0; return; }                    // echtes Kneifen: Finger-Heben ist kein Tipp
+  const drag=d0 ? Math.hypot(e.clientX-d0[0], e.clientY-d0[1]) : 999;
+  if(drag > 18) { tapT=0; gDbgRaw('Zieh-Geste · '+Math.round(drag)+' px'); if(e.isPrimary) glide(); return; }  // war ein Zieh-Vorgang: ausgleiten
   const now=e.timeStamp||performance.now();          // echter Beruehrungszeitpunkt, immun gegen Render-Ruckler
   if(now-tapT<400 && Math.hypot(e.clientX-tapX, e.clientY-tapY)<36){
     tapT=0;
@@ -7307,11 +7308,12 @@ svg.addEventListener('pointerup', e=>{
     tapT=now; tapX=e.clientX; tapY=e.clientY;
   }
 });
-svg.addEventListener('pointercancel', ()=>dragging=false);
+svg.addEventListener('pointercancel', e=>{ dragging=false; delete dnPts[e.pointerId]; gDbgRaw('Tipp vom System abgebrochen'); });
 svg.addEventListener('wheel', e=>{ if(!proj) return; e.preventDefault(); zoomHot(); setScale(scale*Math.pow(1.0015,-e.deltaY)); cancelAnim(); render(); }, {passive:false});
 const tDist=t=>Math.hypot(t[0].clientX-t[1].clientX, t[0].clientY-t[1].clientY);
 svg.addEventListener('touchstart', e=>{ if(e.touches.length===2){ dragging=false; pinch0=tDist(e.touches); pScale=scale; } }, {passive:true});
-svg.addEventListener('touchmove', e=>{ if(e.touches.length===2 && proj){ e.preventDefault(); dragging=false; zoomHot(); setScale(pScale*tDist(e.touches)/pinch0); cancelAnim(); render(); } }, {passive:false});
+svg.addEventListener('touchend', e=>{ if(e.touches.length===0) pinchDid=false; }, {passive:true});
+svg.addEventListener('touchmove', e=>{ if(e.touches.length===2 && proj){ e.preventDefault(); dragging=false; const d=tDist(e.touches); if(!pinchDid && Math.abs(d-pinch0)<10) return; pinchDid=true; zoomHot(); setScale(pScale*d/pinch0); cancelAnim(); render(); } }, {passive:false});
 
 /* Sanfter Flug zu einem Land, Zoom nach Landesgröße */
 function showInfo(c){
