@@ -288,6 +288,9 @@
     border:1.5px solid var(--line);border-radius:14px;overflow:hidden;display:none;z-index:12;
     box-shadow:0 10px 30px var(--shadow)}
   .mp-suggest.open{display:block}
+  .sug-a2{float:right;font-size:11px;font-weight:800;letter-spacing:.07em;color:var(--ink-soft);
+    opacity:.65;margin-left:12px;margin-top:3px}
+  .sug-a2.hit{color:#4f7cff;opacity:1}
   body.kbfix #mpGuessBox .mp-suggest{top:auto;bottom:calc(100% + 8px)}
   .mp-suggest button{display:block;width:100%;text-align:left;padding:13px 15px;background:none;border:none;
     color:var(--ink);font-family:inherit;font-size:15px;border-bottom:1px solid var(--line);cursor:pointer}
@@ -630,7 +633,7 @@
     background:var(--bg);padding:10px 18px 12px;transition:top .22s ease}
   body.kbfix .suggest{max-height:126px}
   body.kbfix #gameScreen{padding-bottom:130px}
-  body.kbfix #mpPlay{padding-bottom:130px}
+  body.kbfix #mpPlay{padding-bottom:170px}
   .hint{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;
     border:1px solid var(--line);border-radius:99px;padding:7px 12px;background:var(--card);
     color:var(--ink-soft);transition:background .3s ease}
@@ -913,7 +916,7 @@
   #mpPlay.duel #mpRevealRows{margin-top:48px}
   .mp-autonext{text-align:center;font-weight:800;font-size:14px;color:var(--ink-soft);
     padding:4px 0;font-variant-numeric:tabular-nums}
-  #mpPlay{padding-bottom:calc(170px + var(--sab))}
+  #mpPlay{padding-bottom:calc(210px + var(--sab))}
   .fx-note{font-size:10.5px;color:var(--ink-soft);margin-top:7px;text-align:right}
   .fb-toprow{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
   .fb-title{font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--ink-soft)}
@@ -1978,7 +1981,7 @@ const STRINGS = {
     mpYours:'✓ Dein Tipp ist drin – warten auf die anderen',
     mpNext:'Nächstes Land', mpFinish:'Zur Siegerehrung', mpWaitReveal:'Warten auf den Host …',
     mpFinalT:'Siegerehrung 🏆', mpAgain:'Zurück zum Start', mpHostTag:'HOST',
-    mpLeft:'Der Host hat den Raum geschlossen', mpLinkCopied:'Einladungslink kopiert!',
+    mpLeft:'Der Host hat den Raum geschlossen', mpAlone:'Alle anderen haben den Raum verlassen', mpLinkCopied:'Einladungslink kopiert!',
     mpHit:'Getroffen!', dirs:['N','NO','O','SO','S','SW','W','NW'], mpShareHead:'Mehrspieler',
     mpPoolHint:'in dieser Auswahl ohne Wiederholung spielbar',
     globeBtnT:'Weltglobus', globePh:'Weltglobus durchsuchen …',
@@ -2149,7 +2152,7 @@ const STRINGS = {
     mpYours:'✓ Your guess is in – waiting for the others',
     mpNext:'Next country', mpFinish:'To the podium', mpWaitReveal:'Waiting for the host …',
     mpFinalT:'Podium 🏆', mpAgain:'Back to start', mpHostTag:'HOST',
-    mpLeft:'The host has closed the room', mpLinkCopied:'Invite link copied!',
+    mpLeft:'The host has closed the room', mpAlone:'Everyone else has left the room', mpLinkCopied:'Invite link copied!',
     mpHit:'Direct hit!', dirs:['N','NE','E','SE','S','SW','W','NW'], mpShareHead:'Multiplayer',
     mpPoolHint:'in this selection playable without repeats',
     globeBtnT:'World globe', globePh:'Search the world globe …',
@@ -2401,7 +2404,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.58 · Beta · 2026-12-16';
+const APP_VERSION = 'v2.59 · Beta · 2026-12-16';
 (function(){                                        // X-Knopf fuer alle Such- und Tipp-Felder
   const X='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   const flds=[];
@@ -3349,13 +3352,14 @@ input.addEventListener('input', ()=>{
   goBtn.disabled = !exactMatch(input.value);
   if(q.length<1){ closeSuggest(); return; }
   const guessed=new Set(guesses.map(g=>g.country.a2));
-  const hits=pool.filter(c=>!guessed.has(c.a2)&&(fold(qLabel(c)).includes(q) || (qt()!=='cap' && (ALIAS[c.a2]||'').includes(q))))
+  const hits=pool.filter(c=>!guessed.has(c.a2)&&(fold(qLabel(c)).includes(q) || (qt()!=='cap' && ((ALIAS[c.a2]||'').includes(q) || c.a2.toLowerCase().startsWith(q)))))
     .sort((a,b)=>fold(qLabel(a)).startsWith(q)===fold(qLabel(b)).startsWith(q)?qLabel(a).localeCompare(qLabel(b),lang):(fold(qLabel(a)).startsWith(q)?-1:1))
     .slice(0,6);
   if(!hits.length){ closeSuggest(); return; }
   suggest.innerHTML='';
   hits.forEach(c=>{
-    const b=document.createElement('button'); b.textContent=qLabel(c);
+    const b=document.createElement('button');
+    b.innerHTML=(qt()==='cap'?'':'<span class="sug-a2'+(q===c.a2.toLowerCase()?' hit':'')+'">'+c.a2+'</span>')+qLabel(c);
     b.onclick=()=>{ input.value=qLabel(c); closeSuggest(); goBtn.disabled=false; submitGuess(); };
     suggest.appendChild(b);
   });
@@ -4978,7 +4982,7 @@ const byA2 = Object.fromEntries(DATA.map(c=>[c.a2,c]));
 let pid = store0('kontur.mp.pid');
 if(!pid){ pid='p'+Math.random().toString(36).slice(2,10); store.set('kontur.mp.pid', pid); }
 
-let roomCode=null, roomRef=null, room=null, isHost=false, leftHere=false, autoAdv='';
+let roomCode=null, roomRef=null, room=null, isHost=false, leftHere=false, autoAdv='', mpMates=false;
 window.mpLangSync = ()=>{ if(room) renderRoom(); };
 
 function mpView(v){
@@ -5136,6 +5140,16 @@ function attach(code){
       room=null; return;
     }
     room=v; isHost = room.host===pid;
+    if(room.state!=='lobby'){                        // allein zurueckgeblieben? Heimweg antreten
+      const nP=players().length;
+      if(nP>=2) mpMates=true;
+      else if(mpMates && nP===1 && room.players && room.players[pid]){
+        mpMates=false; leftHere=true;
+        if(isHost) roomRef.remove(); else roomRef.child('players/'+pid).remove();
+        mpToast(t('mpAlone')); exitLocal(); refreshDailyState(); show(startScreen);
+        return;
+      }
+    }
     if(room.state!=='lobby' && odArmed){
       odArmed=false;
       roomRef.child('players/'+pid).onDisconnect().cancel();
@@ -5151,7 +5165,7 @@ function attach(code){
 }
 function exitLocal(){
   if(roomRef) roomRef.off();
-  roomCode=null; roomRef=null; room=null; isHost=false; autoAdv=''; mpPendCol=null; $('mpColConfirm').style.display='none';
+  roomCode=null; roomRef=null; room=null; isHost=false; autoAdv=''; mpPendCol=null; mpMates=false; $('mpColConfirm').style.display='none';
 }
 window.mpLeave = ()=>{
   if(!roomRef) return;
@@ -5764,13 +5778,14 @@ mpInput.addEventListener('input', ()=>{
   const q=fold(mpInput.value.trim());
   mpGo.disabled=!mpExact(mpInput.value);
   if(q.length<1){ mpCloseSuggest(); return; }
-  const hits=mpPoolNow().filter(c=>fold(mpLabel(c)).includes(q) || (mq()!=='cap' && (ALIAS[c.a2]||'').includes(q)))
+  const hits=mpPoolNow().filter(c=>fold(mpLabel(c)).includes(q) || (mq()!=='cap' && ((ALIAS[c.a2]||'').includes(q) || c.a2.toLowerCase().startsWith(q))))
     .sort((a,b)=>fold(mpLabel(a)).startsWith(q)===fold(mpLabel(b)).startsWith(q)?mpLabel(a).localeCompare(mpLabel(b),lang):(fold(mpLabel(a)).startsWith(q)?-1:1))
     .slice(0,6);
   if(!hits.length){ mpCloseSuggest(); return; }
   mpSuggest.innerHTML='';
   hits.forEach(c=>{
-    const b=document.createElement('button'); b.textContent=mpLabel(c);
+    const b=document.createElement('button');
+    b.innerHTML=(mq()==='cap'?'':'<span class="sug-a2'+(q===c.a2.toLowerCase()?' hit':'')+'">'+c.a2+'</span>')+mpLabel(c);
     b.onclick=()=>{ mpInput.value=mpLabel(c); mpCloseSuggest(); mpSubmit(); };
     mpSuggest.appendChild(b);
   });
