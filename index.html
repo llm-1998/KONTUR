@@ -408,6 +408,23 @@
     border:0;border-radius:50%;background:color-mix(in srgb, var(--ink) 12%, transparent);
     color:var(--ink-soft);display:none;align-items:center;justify-content:center;padding:0;cursor:pointer;z-index:2}
   .g-clear.show{display:flex}
+  #settingsOverlay{align-items:stretch;justify-content:flex-end}
+  #settingsOverlay .sheet{position:relative;left:auto;right:auto;bottom:auto;top:auto;margin:0;height:100%;max-height:none;
+    width:min(86vw,400px);border-radius:22px 0 0 22px;overflow-y:auto;display:flex;flex-direction:column;
+    padding-top:calc(44px + env(safe-area-inset-top,0px))}
+  #settingsOverlay.open .sheet{animation:svin .32s cubic-bezier(.2,.8,.2,1)}
+  @keyframes svin{from{transform:translateX(100%)}to{transform:translateX(0)}}
+  @keyframes svout{to{transform:translateX(100%)}}
+  .sv-head{position:sticky;bottom:0;display:flex;align-items:center;justify-content:flex-end;gap:22px;
+    margin:auto -22px calc(-26px - var(--sab));padding-top:22px;padding:12px 18px calc(12px + var(--sab));
+    background:color-mix(in srgb, var(--card) 86%, transparent);backdrop-filter:blur(10px);
+    border-top:1px solid var(--line)}
+  #svBack{width:auto;padding:8px 13px;font-size:14px;margin:0}
+  .sv-x{color:var(--accent);border-color:color-mix(in srgb, var(--accent) 45%, var(--line));flex:none}
+  .sv-langrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 2px 14px;
+    border-bottom:1px solid var(--line);margin-bottom:8px}
+  .sv-langrow .seg{margin:0}
+  .sv-langrow .seg button{padding:7px 14px}
   .clrwrap{position:relative;flex:1 1 auto;min-width:0;display:block}
   .clrwrap>input{width:100%;box-sizing:border-box;padding-right:42px}
   .clrwrap>.g-clear{right:8px}
@@ -1666,6 +1683,12 @@
     <div class="badge" style="color:var(--accent)" data-i18n="settingsT">EINSTELLUNGEN</div>
 
     <div id="svMenu">
+      <div class="sv-langrow"><span class="pt"><b>Sprache · Language</b></span>
+        <div class="seg" id="langSeg">
+          <button data-lang="de">DE</button>
+          <button data-lang="en">EN</button>
+        </div>
+      </div>
       <button class="menu-row" id="smAcct"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.2-3.4 4-5 7.5-5s6.3 1.6 7.5 5"/></svg><span class="mr-t"><b data-i18n="acctT">Konto</b><small id="smAcctSub"></small></span><svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
       <button class="menu-row" id="smGame"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2.2"/><circle cx="8" cy="16" r="2.2"/></svg><b data-i18n="smGameT">Spiel &amp; Darstellung</b><svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
       <button class="menu-row" id="smPriv"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/></svg><b data-i18n="smPrivT">Datenschutz &amp; Sichtbarkeit</b><svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -1673,30 +1696,16 @@
     </div>
 
     <div id="svGame" style="display:none">
-      <h2 data-i18n="langT">Sprache</h2>
-      <p data-i18n="langSub">Ländernamen, Hauptstädte und Oberfläche</p>
-      <div class="seg" id="langSeg">
-        <button data-lang="de">Deutsch</button>
-        <button data-lang="en">English</button>
-      </div>
       <h2 data-i18n="unitT">Einheiten</h2>
       <p data-i18n="unitSub">Für Entfernungen, Höhen und Flächen</p>
       <div class="seg" id="unitSeg">
         <button data-unit="km" data-i18n="unitKm">Metrisch</button>
         <button data-unit="mi" data-i18n="unitMi">Imperial</button>
       </div>
-      <h2 data-i18n="trainAutoT">Training</h2>
-      <p data-i18n="trainAutoSub">Nach richtiger Antwort automatisch weiter</p>
-      <div class="seg" id="trainAutoSeg">
-        <button data-auto="1" data-i18n="autoOn">Ein</button>
-        <button data-auto="0" data-i18n="autoOff">Aus</button>
-      </div>
-      <h2 data-i18n="trainFactT">Fakten im Training</h2>
-      <p data-i18n="trainFactSub">Nach richtiger Antwort einen Fakt einblenden</p>
-      <div class="seg" id="trainFactSeg">
-        <button data-fact="1" data-i18n="autoOn">Ein</button>
-        <button data-fact="0" data-i18n="autoOff">Aus</button>
-      </div>
+      <p class="acct-sub" style="margin-top:8px" id="unitEx"></p>
+      <h2 data-i18n="trainT2">Training</h2>
+      <div class="prow on" id="swTrainAuto"><span class="pt"><b data-i18n="trainAutoT2">Automatisch weiter</b><small data-i18n="trainAutoSub">Nach richtiger Antwort automatisch weiter</small></span><span class="sw"></span></div>
+      <div class="prow on" id="swTrainFact"><span class="pt"><b data-i18n="trainFactT">Fakten im Training</b><small data-i18n="trainFactSub">Nach richtiger Antwort einen Fakt einblenden</small></span><span class="sw"></span></div>
     </div>
 
     <div id="svPriv" style="display:none">
@@ -1741,8 +1750,10 @@
       </div>
     </div>
 
-    <button class="btn ghost" id="svBack" style="display:none;margin-top:16px" data-i18n="svBack">← Zurück</button>
-    <button class="btn" id="settingsClose" data-i18n="close" style="margin-top:10px">Schließen</button>
+    <div class="sv-head">
+      <button class="btn ghost" id="svBack" style="visibility:hidden" data-i18n="svBack">‹ Zurück</button>
+      <button class="iconbtn sv-x" id="settingsClose" aria-label="Schließen"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    </div>
   </div>
 </div>
 
@@ -1926,7 +1937,7 @@ const STRINGS = {
     acctVerifSent:'Bestätigungs-Mail ist unterwegs – bitte auch im Spam-Ordner nachschauen.',
     acctNameT:'Spielername wählen', acctNameSub:'3–16 Zeichen, nur Buchstaben und Ziffern. Dein Name ist einmalig in KONTUR und alle 14 Tage änderbar.',
     acctNamePh:'Spielername', acctNameGo:'Namen festlegen', acctNameLbl:'Spielername', acctVerifLbl:'E-Mail bestätigt',
-    acctResend:'Bestätigungs-Mail erneut senden', acctPwChange:'Passwort ändern (per E-Mail)', acctLogout:'Abmelden',
+    acctResend:'Bestätigungs-Mail erneut senden', acctPwChange:'Passwort ändern (per E-Mail)', acctLogout:'Abmelden', unitExKm:'Meter, Kilometer, km²', unitExMi:'Feet, Miles, Square Miles', logoutSure:'Wirklich abmelden? Erneut tippen', trainT2:'Training', trainAutoT2:'Automatisch weiter',
     acctDelete:'Konto löschen', acctDelete2:'Wirklich? Nochmal tippen zum Löschen', resetAcctSub:'Dauerhaft und unwiderruflich – löscht dein Konto samt Serverdaten.',
     acctErrMail:'Bitte eine gültige E-Mail-Adresse eingeben.', acctErrPw:'Das Passwort braucht mindestens 6 Zeichen.',
     acctErrInUse:'Für diese E-Mail existiert schon ein Konto.', acctErrLogin:'E-Mail oder Passwort falsch.',
@@ -1935,7 +1946,7 @@ const STRINGS = {
     acctNameTaken:'Dieser Name ist schon vergeben.', acctRelogin:'Bitte neu anmelden und direkt erneut versuchen.',
     acctYes:'Ja', acctNo:'Nein',
     ptrPull:'↓ Ziehen zum Aktualisieren', ptrRelease:'Loslassen zum Aktualisieren', ptrSync:'Synchronisiere …', ptrDone:'Spielstand aktuell ✓',
-    smGameT:'Spiel & Darstellung', smPrivT:'Datenschutz & Sichtbarkeit', svBack:'← Zurück',
+    smGameT:'Spiel & Darstellung', smPrivT:'Datenschutz & Sichtbarkeit', svBack:'‹ Zurück',
     saNameChg:'Ändern', saNameWait:'Änderbar ab', saColT:'Spieler-Farbe',
     saColSub:'Deine Standard-Farbe im Mehrspieler – in der Lobby pro Raum änderbar.', saColGo:'Übernehmen',
     saMore:'Namen, Farbe und weitere Optionen findest du in den Einstellungen.',
@@ -2097,7 +2108,7 @@ const STRINGS = {
     acctVerifSent:'Verification email sent – please also check your spam folder.',
     acctNameT:'Choose a player name', acctNameSub:'3–16 characters, letters and digits only. Your name is unique across KONTUR and can be changed every 14 days.',
     acctNamePh:'Player name', acctNameGo:'Set name', acctNameLbl:'Player name', acctVerifLbl:'Email verified',
-    acctResend:'Resend verification email', acctPwChange:'Change password (via email)', acctLogout:'Sign out',
+    acctResend:'Resend verification email', acctPwChange:'Change password (via email)', acctLogout:'Sign out', unitExKm:'metres, kilometres, km²', unitExMi:'feet, miles, square miles', logoutSure:'Really sign out? Tap again', trainT2:'Training', trainAutoT2:'Auto-advance',
     acctDelete:'Delete account', acctDelete2:'Really? Tap again to delete', resetAcctSub:'Permanent and irreversible – deletes your account and its server data.',
     acctErrMail:'Please enter a valid email address.', acctErrPw:'The password needs at least 6 characters.',
     acctErrInUse:'An account already exists for this email.', acctErrLogin:'Wrong email or password.',
@@ -2106,7 +2117,7 @@ const STRINGS = {
     acctNameTaken:'This name is already taken.', acctRelogin:'Please sign in again and retry right away.',
     acctYes:'Yes', acctNo:'No',
     ptrPull:'↓ Pull to refresh', ptrRelease:'Release to refresh', ptrSync:'Syncing …', ptrDone:'Up to date ✓',
-    smGameT:'Game & display', smPrivT:'Privacy & visibility', svBack:'← Back',
+    smGameT:'Game & display', smPrivT:'Privacy & visibility', svBack:'‹ Back',
     saNameChg:'Change', saNameWait:'Changeable from', saColT:'Player colour',
     saColSub:'Your default colour in multiplayer – changeable per room in the lobby.', saColGo:'Apply',
     saMore:'Name, colour and more options live in the settings.',
@@ -2404,7 +2415,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.60 · Beta · 2026-12-17';
+const APP_VERSION = 'v2.62 · Beta · 2026-12-17';
 (function(){                                        // X-Knopf fuer alle Such- und Tipp-Felder
   const X='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   const flds=[];
@@ -4677,6 +4688,7 @@ function applyUnit(u){
   unit = u;
   store.set('kontur.unit', u);
   document.querySelectorAll('#unitSeg button').forEach(b=>b.classList.toggle('on', b.dataset.unit===u));
+  const ex=$('unitEx'); if(ex){ const k=(u==='mi')?'unitExMi':'unitExKm'; ex.setAttribute('data-i18n',k); ex.textContent=t(k); }
   if(gameScreen.classList.contains('active') && target) renderGuesses();
 }
 document.querySelectorAll('#unitSeg button').forEach(b=>{
@@ -4691,21 +4703,17 @@ let trainAuto = store0('kontur.trainauto') === '1';
 function applyTrainAuto(v){
   trainAuto = v;
   store.set('kontur.trainauto', v ? '1' : '0');
-  document.querySelectorAll('#trainAutoSeg button').forEach(b=>b.classList.toggle('on', (b.dataset.auto==='1')===v));
+  const r=$('swTrainAuto'); if(r) r.querySelector('.sw').classList.toggle('on', v);
 }
-document.querySelectorAll('#trainAutoSeg button').forEach(b=>{
-  b.onclick = ()=> applyTrainAuto(b.dataset.auto==='1');
-});
+$('swTrainAuto').onclick = ()=> applyTrainAuto(!trainAuto);
 applyTrainAuto(trainAuto);
 let trainFactsOn = store0('kontur.trainfacts') !== '0';
 function applyTrainFacts(v){
   trainFactsOn = v;
   store.set('kontur.trainfacts', v ? '1' : '0');
-  document.querySelectorAll('#trainFactSeg button').forEach(b=>b.classList.toggle('on', (b.dataset.fact==='1')===v));
+  const r=$('swTrainFact'); if(r) r.querySelector('.sw').classList.toggle('on', v);
 }
-document.querySelectorAll('#trainFactSeg button').forEach(b=>{
-  b.onclick = ()=> applyTrainFacts(b.dataset.fact==='1');
-});
+$('swTrainFact').onclick = ()=> applyTrainFacts(!trainFactsOn);
 applyTrainFacts(trainFactsOn);
 let trainWait=0, trainAdvT=0;
 $('trainScreen').addEventListener('click', e=>{
@@ -4761,7 +4769,25 @@ armReset($('resetStatsBtn'), ()=>{
   stats = {games:0, wins:0, streak:0};
   store.set('kontur.stats', stats);
 });
-$('settingsBtn').onclick = ()=>{ $('settingsOverlay').classList.add('open'); if(window.svMenuOpen) window.svMenuOpen(); if(window.bodyLock) window.bodyLock(); };
+document.addEventListener('keydown', e=>{             // Escape: eine Ebene zurueck (Laptop-Komfort)
+  if(e.key!=='Escape') return;
+  if($('acctOverlay').classList.contains('open')){ $('acctClose').onclick(); return; }
+  const ov=$('settingsOverlay');
+  if(!ov.classList.contains('open')) return;
+  const inMenu = $('svMenu').style.display !== 'none';
+  if(inMenu) $('settingsClose').onclick();
+  else if(window.svMenuOpen) window.svMenuOpen();
+});
+$('settingsBtn').onclick = ()=>{
+  const ov=$('settingsOverlay');
+  if(ov.classList.contains('open')){
+    const inMenu = $('svMenu').style.display !== 'none';
+    if(inMenu) $('settingsClose').onclick();            // Hauptmenue: Zahnrad schliesst (mit Ausfahrt)
+    else if(window.svMenuOpen) window.svMenuOpen();      // Unterseite: Zahnrad fuehrt ins Hauptmenue
+    return;
+  }
+  ov.classList.add('open'); if(window.svMenuOpen) window.svMenuOpen(); if(window.bodyLock) window.bodyLock();
+};
 function trainCapSync(){
   const cap=document.querySelector('#trainScreen .qcapname');
   const tf=$('trainFact');
@@ -4805,7 +4831,11 @@ $('gTrainPill').onclick = ()=>{
   trainWait=performance.now();
   $('trainTapHint').style.display='';
 };
-$('settingsClose').onclick = ()=>{ $('settingsOverlay').classList.remove('open'); if(window.bodyLock) window.bodyLock(); };
+$('settingsClose').onclick = ()=>{
+  const ov=$('settingsOverlay'), sh=ov.querySelector('.sheet');
+  sh.style.animation='svout .26s cubic-bezier(.4,0,.8,.4) forwards';
+  setTimeout(()=>{ sh.style.animation=''; ov.classList.remove('open'); if(window.bodyLock) window.bodyLock(); }, 240);
+};
 document.querySelectorAll('#langSeg button').forEach(b=>{
   b.onclick = ()=> applyLang(b.dataset.lang);
 });
@@ -6170,7 +6200,7 @@ $('saColPick').oninput=(e)=>{ $('saColHex').value=e.target.value; };
 /* Menü-Navigation */
 function svView(v){
   ['svMenu','svGame','svPriv','svAcct','svReset'].forEach(id=>{ const el=$(id); if(el) el.style.display = id===v ? '' : 'none'; });
-  $('svBack').style.display = v==='svMenu' ? 'none' : '';
+  $('svBack').style.visibility = v==='svMenu' ? 'hidden' : 'visible';
 }
 function bodyLock(){
   const ids=['settingsOverlay','acctOverlay','welcomeGate','newsOverlay'];
@@ -6822,6 +6852,13 @@ $('acctNameGo').onclick = async ()=>{
 $('avpResend').onclick = async ()=>{ try{ await au().currentUser.sendEmailVerification({url:APP_URL}); acctToast(t('acctVerifSent')); }catch(e){ setErr('acctProfErr', errMap(e)); } };
 $('avpPwMail').onclick = async ()=>{ try{ await au().sendPasswordResetEmail(au().currentUser.email,{url:APP_URL}); acctToast(t('acctForgotSent')); }catch(e){ setErr('saErr', errMap(e)); } };
 $('avpLogout').onclick = async ()=>{
+  const lb=$('avpLogout');
+  if(!window.__loArm){                                  // erster Tipp: nachfragen
+    window.__loArm=setTimeout(()=>{ window.__loArm=null; lb.textContent=t('acctLogout'); }, 3500);
+    lb.textContent=t('logoutSure');
+    return;
+  }
+  clearTimeout(window.__loArm); window.__loArm=null; lb.textContent=t('acctLogout');
   try{
     frUnwatch();
     await au().signOut();
