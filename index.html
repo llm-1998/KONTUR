@@ -416,9 +416,8 @@
   @keyframes svin{from{transform:scale(.05);opacity:0}60%{opacity:1}to{transform:scale(1);opacity:1}}
   @keyframes svout{from{transform:scale(1);opacity:1}40%{opacity:1}to{transform:scale(.05);opacity:0}}
   @media (min-width:480px){
-    #settingsOverlay{align-items:center}
-    #settingsOverlay .sheet{margin-right:calc((100vw - 440px)/2);height:calc(100% - 36px);
-      border-radius:22px;padding-top:30px}
+    #settingsOverlay .sheet{margin-right:calc((100vw - 440px)/2);margin-top:76px;margin-bottom:22px;
+      height:auto;border-radius:22px;padding-top:26px}
   }
   .sv-head{display:flex;align-items:center;justify-content:flex-end;gap:22px;margin-top:auto;padding-top:26px}
   #svBack{width:auto;padding:8px 13px;font-size:14px;margin:0}
@@ -2417,7 +2416,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.64 · Beta · 2026-12-17';
+const APP_VERSION = 'v2.66 · Beta · 2026-12-17';
 (function(){                                        // X-Knopf fuer alle Such- und Tipp-Felder
   const X='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   const flds=[];
