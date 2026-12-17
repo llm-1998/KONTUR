@@ -288,8 +288,8 @@
     border:1.5px solid var(--line);border-radius:14px;overflow:hidden;display:none;z-index:12;
     box-shadow:0 10px 30px var(--shadow)}
   .mp-suggest.open{display:block}
-  .sug-a2{float:right;font-size:11px;font-weight:800;letter-spacing:.07em;color:var(--ink-soft);
-    opacity:.65;margin-left:12px;margin-top:3px}
+  .sug-a2{float:right;order:2;margin-left:auto;padding-left:12px;font-size:11px;font-weight:800;
+    letter-spacing:.07em;color:var(--ink-soft);opacity:.65;margin-top:3px;flex:none}
   .sug-a2.hit{color:#4f7cff;opacity:1}
   body.kbfix #mpGuessBox .mp-suggest{top:auto;bottom:calc(100% + 8px)}
   .mp-suggest button{display:block;width:100%;text-align:left;padding:13px 15px;background:none;border:none;
@@ -2404,7 +2404,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.59 · Beta · 2026-12-16';
+const APP_VERSION = 'v2.60 · Beta · 2026-12-17';
 (function(){                                        // X-Knopf fuer alle Such- und Tipp-Felder
   const X='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   const flds=[];
