@@ -412,9 +412,10 @@
   #settingsOverlay .sheet{position:relative;left:auto;right:auto;bottom:auto;top:auto;margin:0;height:100%;max-height:none;
     width:min(86vw,400px);border-radius:22px 0 0 22px;overflow-y:auto;display:flex;flex-direction:column;
     padding-top:calc(74px + env(safe-area-inset-top,0px))}
-  #settingsOverlay.open .sheet{animation:svin .46s cubic-bezier(.22,.9,.3,1)}
-  @keyframes svin{from{transform:translateX(100%)}to{transform:translateX(0)}}
-  @keyframes svout{to{transform:translateX(100%)}}
+  #settingsOverlay .sheet{transform-origin:calc(100% - 48px) calc(env(safe-area-inset-top,0px) + 54px)}
+  #settingsOverlay.open .sheet{animation:svin .34s cubic-bezier(.22,.9,.3,1)}
+  @keyframes svin{from{transform:scale(.05);opacity:0}60%{opacity:1}to{transform:scale(1);opacity:1}}
+  @keyframes svout{from{transform:scale(1);opacity:1}40%{opacity:1}to{transform:scale(.05);opacity:0}}
   .sv-head{display:flex;align-items:center;justify-content:flex-end;gap:22px;margin-top:auto;padding-top:26px}
   #svBack{width:auto;padding:8px 13px;font-size:14px;margin:0}
   .sv-x{color:var(--accent);border-color:color-mix(in srgb, var(--accent) 45%, var(--line));flex:none}
@@ -593,7 +594,7 @@
   #lbMine b{flex:1;min-width:0;font-size:14px}
   #lbMine .lb-v{font-weight:800}
   #lbMine small{width:100%;color:var(--ink-soft);font-size:11.5px}
-  body.lock{overflow:hidden;position:fixed;left:0;right:0;width:100%}
+  body.lock{overflow:hidden}
   .fr-ok{color:#2fa05c !important;border-color:rgba(47,160,92,.55) !important}
   .acct-danger.fr-mini{border-color:rgba(208,80,80,.5) !important}
   .btn.ghost.acct-danger{color:#d05050}
@@ -2412,7 +2413,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.62 · Beta · 2026-12-17';
+const APP_VERSION = 'v2.64 · Beta · 2026-12-17';
 (function(){                                        // X-Knopf fuer alle Such- und Tipp-Felder
   const X='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   const flds=[];
@@ -4775,6 +4776,11 @@ document.addEventListener('keydown', e=>{             // Escape: eine Ebene zuru
   if(inMenu) $('settingsClose').onclick();
   else if(window.svMenuOpen) window.svMenuOpen();
 });
+$('settingsOverlay').addEventListener('touchmove', e=>{   // Hintergrund bleibt stehen
+  const sh=e.target.closest('#settingsOverlay .sheet');
+  if(!sh){ e.preventDefault(); return; }                     // Wisch auf dem Scrim
+  if(sh.scrollHeight <= sh.clientHeight+1) e.preventDefault(); // Panel ohne Overflow: nichts zu scrollen
+}, {passive:false});
 $('settingsBtn').onclick = ()=>{
   const ov=$('settingsOverlay');
   if(ov.classList.contains('open')){
@@ -4783,7 +4789,10 @@ $('settingsBtn').onclick = ()=>{
     else if(window.svMenuOpen) window.svMenuOpen();      // Unterseite: Zahnrad fuehrt ins Hauptmenue
     return;
   }
-  ov.classList.add('open'); if(window.svMenuOpen) window.svMenuOpen(); if(window.bodyLock) window.bodyLock();
+  ov.classList.add('open');
+  const sh=ov.querySelector('.sheet'), g=$('settingsBtn').getBoundingClientRect();
+  sh.style.transformOrigin=(g.left+g.width/2-(window.innerWidth-sh.offsetWidth))+'px '+(g.top+g.height/2)+'px';
+  if(window.svMenuOpen) window.svMenuOpen(); if(window.bodyLock) window.bodyLock();
 };
 function trainCapSync(){
   const cap=document.querySelector('#trainScreen .qcapname');
@@ -4830,8 +4839,8 @@ $('gTrainPill').onclick = ()=>{
 };
 $('settingsClose').onclick = ()=>{
   const ov=$('settingsOverlay'), sh=ov.querySelector('.sheet');
-  sh.style.animation='svout .34s cubic-bezier(.55,0,.8,.45) forwards';
-  setTimeout(()=>{ sh.style.animation=''; ov.classList.remove('open'); if(window.bodyLock) window.bodyLock(); }, 320);
+  sh.style.animation='svout .28s cubic-bezier(.5,0,.75,.4) forwards';
+  setTimeout(()=>{ sh.style.animation=''; ov.classList.remove('open'); if(window.bodyLock) window.bodyLock(); }, 270);
 };
 document.querySelectorAll('#langSeg button').forEach(b=>{
   b.onclick = ()=> applyLang(b.dataset.lang);
@@ -6202,10 +6211,7 @@ function svView(v){
 function bodyLock(){
   const ids=['settingsOverlay','acctOverlay','welcomeGate','newsOverlay'];
   const any=ids.some(id=>{ const el=$(id); return el && el.classList.contains('open'); });
-  const was=document.body.classList.contains('lock');
-  if(any && !was){ window.__lockY=window.scrollY||0; document.body.style.top=(-window.__lockY)+'px'; }
   document.body.classList.toggle('lock', any);
-  if(!any && was){ document.body.style.top=''; window.scrollTo(0, window.__lockY||0); }
   document.body.classList.toggle('newsopen', any);
   ids.forEach(id=>{ const el=$(id);
     if(el && el.classList.contains('open') && window.sheetSnapApply){
