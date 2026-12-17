@@ -413,9 +413,13 @@
     width:min(86vw,400px);border-radius:22px 0 0 22px;overflow-y:auto;display:flex;flex-direction:column;
     padding-top:calc(74px + env(safe-area-inset-top,0px))}
   #settingsOverlay .sheet{transform-origin:calc(100% - 48px) calc(env(safe-area-inset-top,0px) + 54px)}
-  #settingsOverlay.open .sheet{animation:svin .34s cubic-bezier(.22,.9,.3,1)}
   @keyframes svin{from{transform:scale(.05);opacity:0}60%{opacity:1}to{transform:scale(1);opacity:1}}
   @keyframes svout{from{transform:scale(1);opacity:1}40%{opacity:1}to{transform:scale(.05);opacity:0}}
+  @media (min-width:480px){
+    #settingsOverlay{align-items:center}
+    #settingsOverlay .sheet{margin-right:calc((100vw - 440px)/2);height:calc(100% - 36px);
+      border-radius:22px;padding-top:30px}
+  }
   .sv-head{display:flex;align-items:center;justify-content:flex-end;gap:22px;margin-top:auto;padding-top:26px}
   #svBack{width:auto;padding:8px 13px;font-size:14px;margin:0}
   .sv-x{color:var(--accent);border-color:color-mix(in srgb, var(--accent) 45%, var(--line));flex:none}
@@ -4781,6 +4785,10 @@ $('settingsOverlay').addEventListener('touchmove', e=>{   // Hintergrund bleibt 
   if(!sh){ e.preventDefault(); return; }                     // Wisch auf dem Scrim
   if(sh.scrollHeight <= sh.clientHeight+1) e.preventDefault(); // Panel ohne Overflow: nichts zu scrollen
 }, {passive:false});
+$('settingsOverlay').addEventListener('wheel', e=>{
+  const sh=e.target.closest('#settingsOverlay .sheet');
+  if(!sh || sh.scrollHeight<=sh.clientHeight+1) e.preventDefault();
+}, {passive:false});
 $('settingsBtn').onclick = ()=>{
   const ov=$('settingsOverlay');
   if(ov.classList.contains('open')){
@@ -4791,7 +4799,11 @@ $('settingsBtn').onclick = ()=>{
   }
   ov.classList.add('open');
   const sh=ov.querySelector('.sheet'), g=$('settingsBtn').getBoundingClientRect();
-  sh.style.transformOrigin=(g.left+g.width/2-(window.innerWidth-sh.offsetWidth))+'px '+(g.top+g.height/2)+'px';
+  const sr=sh.getBoundingClientRect();
+  sh.style.transformOrigin=(g.left+g.width/2-sr.left)+'px '+(g.top+g.height/2-sr.top)+'px';
+  sh.style.animation='none'; void sh.offsetWidth;               // Reflow: iOS startet die Animation sonst nicht
+  sh.style.animation='svin .3s cubic-bezier(.22,.9,.3,1)';
+  setTimeout(()=>{ if(ov.classList.contains('open')) sh.style.animation=''; }, 320);
   if(window.svMenuOpen) window.svMenuOpen(); if(window.bodyLock) window.bodyLock();
 };
 function trainCapSync(){
@@ -4839,8 +4851,8 @@ $('gTrainPill').onclick = ()=>{
 };
 $('settingsClose').onclick = ()=>{
   const ov=$('settingsOverlay'), sh=ov.querySelector('.sheet');
-  sh.style.animation='svout .28s cubic-bezier(.5,0,.75,.4) forwards';
-  setTimeout(()=>{ sh.style.animation=''; ov.classList.remove('open'); if(window.bodyLock) window.bodyLock(); }, 270);
+  sh.style.animation='svout .3s cubic-bezier(.5,0,.75,.4) forwards';
+  setTimeout(()=>{ sh.style.animation=''; ov.classList.remove('open'); if(window.bodyLock) window.bodyLock(); }, 290);
 };
 document.querySelectorAll('#langSeg button').forEach(b=>{
   b.onclick = ()=> applyLang(b.dataset.lang);
@@ -6209,7 +6221,7 @@ function svView(v){
   $('svBack').style.visibility = v==='svMenu' ? 'hidden' : 'visible';
 }
 function bodyLock(){
-  const ids=['settingsOverlay','acctOverlay','welcomeGate','newsOverlay'];
+  const ids=['acctOverlay','welcomeGate','newsOverlay'];        // Einstellungen: eigener Touch-/Rad-Waechter statt Body-Lock
   const any=ids.some(id=>{ const el=$(id); return el && el.classList.contains('open'); });
   document.body.classList.toggle('lock', any);
   document.body.classList.toggle('newsopen', any);
