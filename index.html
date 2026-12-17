@@ -415,10 +415,7 @@
   #settingsOverlay.open .sheet{animation:svin .46s cubic-bezier(.22,.9,.3,1)}
   @keyframes svin{from{transform:translateX(100%)}to{transform:translateX(0)}}
   @keyframes svout{to{transform:translateX(100%)}}
-  .sv-head{position:sticky;bottom:0;display:flex;align-items:center;justify-content:flex-end;gap:22px;
-    margin:auto -22px calc(-26px - var(--sab));padding-top:22px;padding:12px 18px calc(12px + var(--sab));
-    background:color-mix(in srgb, var(--card) 86%, transparent);backdrop-filter:blur(10px);
-    border-radius:0 0 0 22px}
+  .sv-head{display:flex;align-items:center;justify-content:flex-end;gap:22px;margin-top:auto;padding-top:26px}
   #svBack{width:auto;padding:8px 13px;font-size:14px;margin:0}
   .sv-x{color:var(--accent);border-color:color-mix(in srgb, var(--accent) 45%, var(--line));flex:none}
   .sv-langrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 2px 14px;
@@ -596,7 +593,7 @@
   #lbMine b{flex:1;min-width:0;font-size:14px}
   #lbMine .lb-v{font-weight:800}
   #lbMine small{width:100%;color:var(--ink-soft);font-size:11.5px}
-  body.lock{overflow:hidden}
+  body.lock{overflow:hidden;position:fixed;left:0;right:0;width:100%}
   .fr-ok{color:#2fa05c !important;border-color:rgba(47,160,92,.55) !important}
   .acct-danger.fr-mini{border-color:rgba(208,80,80,.5) !important}
   .btn.ghost.acct-danger{color:#d05050}
@@ -6205,7 +6202,10 @@ function svView(v){
 function bodyLock(){
   const ids=['settingsOverlay','acctOverlay','welcomeGate','newsOverlay'];
   const any=ids.some(id=>{ const el=$(id); return el && el.classList.contains('open'); });
+  const was=document.body.classList.contains('lock');
+  if(any && !was){ window.__lockY=window.scrollY||0; document.body.style.top=(-window.__lockY)+'px'; }
   document.body.classList.toggle('lock', any);
+  if(!any && was){ document.body.style.top=''; window.scrollTo(0, window.__lockY||0); }
   document.body.classList.toggle('newsopen', any);
   ids.forEach(id=>{ const el=$(id);
     if(el && el.classList.contains('open') && window.sheetSnapApply){
