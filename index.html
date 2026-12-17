@@ -411,14 +411,14 @@
   #settingsOverlay{align-items:stretch;justify-content:flex-end}
   #settingsOverlay .sheet{position:relative;left:auto;right:auto;bottom:auto;top:auto;margin:0;height:100%;max-height:none;
     width:min(86vw,400px);border-radius:22px 0 0 22px;overflow-y:auto;display:flex;flex-direction:column;
-    padding-top:calc(44px + env(safe-area-inset-top,0px))}
-  #settingsOverlay.open .sheet{animation:svin .32s cubic-bezier(.2,.8,.2,1)}
+    padding-top:calc(74px + env(safe-area-inset-top,0px))}
+  #settingsOverlay.open .sheet{animation:svin .46s cubic-bezier(.22,.9,.3,1)}
   @keyframes svin{from{transform:translateX(100%)}to{transform:translateX(0)}}
   @keyframes svout{to{transform:translateX(100%)}}
   .sv-head{position:sticky;bottom:0;display:flex;align-items:center;justify-content:flex-end;gap:22px;
     margin:auto -22px calc(-26px - var(--sab));padding-top:22px;padding:12px 18px calc(12px + var(--sab));
     background:color-mix(in srgb, var(--card) 86%, transparent);backdrop-filter:blur(10px);
-    border-top:1px solid var(--line)}
+    border-radius:0 0 0 22px}
   #svBack{width:auto;padding:8px 13px;font-size:14px;margin:0}
   .sv-x{color:var(--accent);border-color:color-mix(in srgb, var(--accent) 45%, var(--line));flex:none}
   .sv-langrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 2px 14px;
@@ -439,7 +439,7 @@
     animation:up .35s cubic-bezier(.2,.8,.2,1)}
   #settingsOverlay .sheet{background:color-mix(in srgb, var(--card) 72%, transparent);
     backdrop-filter:blur(16px) saturate(1.35);-webkit-backdrop-filter:blur(16px) saturate(1.35);
-    max-height:calc(100dvh - 34px - var(--sat));
+    max-height:none;
     overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
     padding-bottom:calc(26px + var(--sab))}
   @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
@@ -4833,8 +4833,8 @@ $('gTrainPill').onclick = ()=>{
 };
 $('settingsClose').onclick = ()=>{
   const ov=$('settingsOverlay'), sh=ov.querySelector('.sheet');
-  sh.style.animation='svout .26s cubic-bezier(.4,0,.8,.4) forwards';
-  setTimeout(()=>{ sh.style.animation=''; ov.classList.remove('open'); if(window.bodyLock) window.bodyLock(); }, 240);
+  sh.style.animation='svout .34s cubic-bezier(.55,0,.8,.45) forwards';
+  setTimeout(()=>{ sh.style.animation=''; ov.classList.remove('open'); if(window.bodyLock) window.bodyLock(); }, 320);
 };
 document.querySelectorAll('#langSeg button').forEach(b=>{
   b.onclick = ()=> applyLang(b.dataset.lang);
