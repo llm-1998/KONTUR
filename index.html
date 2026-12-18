@@ -2443,7 +2443,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.68 · Beta · 2026-12-18';
+const APP_VERSION = 'v2.69 · Beta · 2026-12-18';
 (function(){                                        // X-Knopf fuer alle Such- und Tipp-Felder
   const X='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   const flds=[];
@@ -4820,17 +4820,11 @@ $('settingsBtn').onclick = ()=>{
   const ov=$('settingsOverlay');
   if(ov.classList.contains('open')){
     const inMenu = $('svMenu').style.display !== 'none';
-    if(inMenu) $('settingsClose').onclick();            // Hauptmenue: Zahnrad schliesst (mit Ausfahrt)
+    if(inMenu) $('settingsClose').onclick();            // Hauptmenue: Zahnrad schliesst
     else if(window.svMenuOpen) window.svMenuOpen();      // Unterseite: Zahnrad fuehrt ins Hauptmenue
     return;
   }
-  ov.classList.add('open');
-  const sh=ov.querySelector('.sheet'), g=$('settingsBtn').getBoundingClientRect();
-  const sr=sh.getBoundingClientRect();
-  sh.style.transformOrigin=(g.left+g.width/2-sr.left)+'px '+(g.top+g.height/2-sr.top)+'px';
-  sh.style.animation='none'; void sh.offsetWidth;               // Reflow: iOS startet die Animation sonst nicht
-  sh.style.animation='svin .3s cubic-bezier(.22,.9,.3,1)';
-  setTimeout(()=>{ if(ov.classList.contains('open')) sh.style.animation=''; }, 320);
+  ov.classList.add('open');                                   // instant, bewusst ohne Animation
   if(window.svMenuOpen) window.svMenuOpen(); if(window.bodyLock) window.bodyLock();
 };
 function trainCapSync(){
@@ -4877,9 +4871,8 @@ $('gTrainPill').onclick = ()=>{
   $('trainTapHint').style.display='';
 };
 $('settingsClose').onclick = ()=>{
-  const ov=$('settingsOverlay'), sh=ov.querySelector('.sheet');
-  sh.style.animation='svout .3s cubic-bezier(.5,0,.75,.4) forwards';
-  setTimeout(()=>{ sh.style.animation=''; ov.classList.remove('open'); if(window.bodyLock) window.bodyLock(); }, 290);
+  $('settingsOverlay').classList.remove('open');               // instant, bewusst ohne Animation
+  if(window.bodyLock) window.bodyLock();
 };
 document.querySelectorAll('#langSeg button').forEach(b=>{
   b.onclick = ()=> applyLang(b.dataset.lang);
