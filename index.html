@@ -2513,7 +2513,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.79 · Beta · 2026-12-18';
+const APP_VERSION = 'v2.80 · Beta · 2026-12-18';
 (function(){                                        // X-Knopf fuer alle Such- und Tipp-Felder
   const X='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   const flds=[];
@@ -4899,6 +4899,9 @@ document.addEventListener('keydown', e=>{             // Escape/Ruecktaste: eine
   }
   if($('newsOverlay').classList.contains('open')){ did(); $('newsClose').onclick(); return; }
   if($('moveNote').classList.contains('open')){ did(); $('moveNoteBtn').onclick(); return; }
+  /* Abgeschlossene Zustaende duerfen heim; laufende Partien NIE (versehentlicher Tastendruck) */
+  if($('overlay').classList.contains('open')){ did(); $('menuBtn').onclick(); return; }   // Ergebnis-Sheet: Solo, Daily, Trainings-Abschluss
+  if(mpScreen.classList.contains('active') && $('mpFinal').classList.contains('active')){ did(); $('mpExitBtn').onclick(); return; }   // Siegerehrung
   if(!$('fbDetail').hidden){ did(); $('fbDx').onclick(); return; }   // Laenderdetail im Faktenbuch
   if(!typing){                                         // Unterseite ohne offenes Fenster: Heimweg
     const sub=[registerScreen,globeScreen,fbScreen,dbScreen,glossScreen,frScreen,lbScreen].find(sc=>sc.classList.contains('active'));
