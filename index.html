@@ -425,7 +425,7 @@
   .sv-x{width:38px;height:38px;color:var(--accent);border-color:color-mix(in srgb, var(--accent) 45%, var(--line));flex:none}
   .sv-langrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 2px 14px;
     border-bottom:1px solid var(--line);margin-bottom:8px}
-  .sv-langrow .seg{margin:0}
+  .sv-langrow .seg{margin:0;margin-left:auto}
   .sv-langrow .seg button{padding:7px 14px}
   .clrwrap{position:relative;flex:1 1 auto;min-width:0;display:block}
   .clrwrap>input{width:100%;box-sizing:border-box;padding-right:42px}
@@ -1715,7 +1715,7 @@
     <div class="badge" style="color:var(--accent)" data-i18n="settingsT">EINSTELLUNGEN</div>
 
     <div id="svMenu">
-      <div class="sv-langrow"><span class="pt"><b>Sprache · Language</b></span>
+      <div class="sv-langrow">
         <div class="seg" id="langSeg">
           <button data-lang="de">DE</button>
           <button data-lang="en">EN</button>
@@ -1774,9 +1774,9 @@
 
     <div id="svHelp" style="display:none">
       <h2 data-i18n="helpT">Bedienung</h2>
-      <div class="hrow"><b data-i18n="helpBackT">Zurück zum Start</b><small data-i18n="helpBackS">Wische vom linken Rand nach rechts. Oder tippe oben auf KONTUR oder das Haus.</small></div>
-      <div class="hrow"><b data-i18n="helpGlobeT">Globus</b><small data-i18n="helpGlobeS">Doppeltipp wählt ein Land aus. Ziehen dreht, zwei Finger zoomen.</small></div>
-      <div class="hrow"><b data-i18n="helpSetT">Einstellungen</b><small data-i18n="helpSetS">Das Zahnrad öffnet und schließt die Einstellungen. Auf Unterseiten führt es zurück ins Menü.</small></div>
+      <div class="hrow"><b data-i18n="helpBackT">Zurück zum Start</b><small data-i18n="helpBackS">Tippe oben auf KONTUR, das Haus oder wische die Seite mit dem Daumen nach rechts. Zurück-Wischen funktioniert nicht auf dem Globus und in Tabellen.</small></div>
+      <div class="hrow"><b data-i18n="helpGlobeT">Globus</b><small data-i18n="helpGlobeS">Drehe den Globus mit einem Finger, zoome mit zwei. Per Doppeltipp wählst du ein Land aus.</small></div>
+      <div class="hrow"><b data-i18n="helpSetT">Einstellungen</b><small data-i18n="helpSetS">Das Zahnrad öffnet und schließt die Einstellungen. Über Pfeil und Kreuz kommst du zurück.</small></div>
       <div class="hrow"><b data-i18n="helpKeyT">Tastatur</b><small data-i18n="helpKeyS">Am Computer spielst du komplett mit der Tastatur. Escape schließt offene Fenster.</small></div>
       <div class="hrow"><b data-i18n="helpPtrT">Aktualisieren</b><small data-i18n="helpPtrS">Ziehe die Startseite nach unten, um neu zu laden.</small></div>
     </div>
@@ -2044,7 +2044,7 @@ const STRINGS = {
     acctNameTaken:'Dieser Name ist schon vergeben.', acctRelogin:'Bitte neu anmelden und direkt erneut versuchen.',
     acctYes:'Ja', acctNo:'Nein',
     ptrPull:'↓ Ziehen zum Aktualisieren', ptrRelease:'Loslassen zum Aktualisieren', ptrSync:'Synchronisiere …', ptrDone:'Spielstand aktuell ✓',
-    smGameT:'Spiel & Darstellung', smPrivT:'Datenschutz & Sichtbarkeit', svBack:'‹ Zurück', helpT:'Bedienung', helpBackT:'Zurück zum Start', helpBackS:'Wische vom linken Rand nach rechts. Oder tippe oben auf KONTUR oder das Haus.', helpGlobeT:'Globus', helpGlobeS:'Doppeltipp wählt ein Land aus. Ziehen dreht, zwei Finger zoomen.', helpSetT:'Einstellungen', helpSetS:'Das Zahnrad öffnet und schließt die Einstellungen. Auf Unterseiten führt es zurück ins Menü.', helpKeyT:'Tastatur', helpKeyS:'Am Computer spielst du komplett mit der Tastatur. Escape schließt offene Fenster.', helpPtrT:'Aktualisieren', helpPtrS:'Ziehe die Startseite nach unten, um neu zu laden.', swipeHintT:'Wische vom linken Rand, um zurückzukommen', acctNudgeT:'Fortschritt sichern?', acctNudgeS:'Kostenlos. Auf allen Geräten weiterspielen.', acctNudgeGo:'Konto', acctNudgeNo:'Später', frQrScan:'Code scannen', scanT:'CODE SCANNEN', scanHint:'Richte die Kamera auf den QR-Code eines Freundes.', scanNoCam:'Kein Kamera-Zugriff. Du kannst den Link auch scannen und in Safari öffnen.', qrLinked:(n)=>n+' und du seid jetzt Freunde!', updT:'Neue Version verfügbar', updS:'Einmal neu laden genügt.', updGo:'Neu laden', updNo:'Später',
+    smGameT:'Spiel & Darstellung', smPrivT:'Datenschutz & Sichtbarkeit', svBack:'‹ Zurück', helpT:'Bedienung', helpBackT:'Zurück zum Start', helpBackS:'Tippe oben auf KONTUR, das Haus oder wische die Seite mit dem Daumen nach rechts. Zurück-Wischen funktioniert nicht auf dem Globus und in Tabellen.', helpGlobeT:'Globus', helpGlobeS:'Drehe den Globus mit einem Finger, zoome mit zwei. Per Doppeltipp wählst du ein Land aus.', helpSetT:'Einstellungen', helpSetS:'Das Zahnrad öffnet und schließt die Einstellungen. Über Pfeil und Kreuz kommst du zurück.', helpKeyT:'Tastatur', helpKeyS:'Am Computer spielst du komplett mit der Tastatur. Escape schließt offene Fenster.', helpPtrT:'Aktualisieren', helpPtrS:'Ziehe die Startseite nach unten, um neu zu laden.', swipeHintT:'Wische vom linken Rand, um zurückzukommen', acctNudgeT:'Fortschritt sichern?', acctNudgeS:'Kostenlos. Auf allen Geräten weiterspielen.', acctNudgeGo:'Konto', acctNudgeNo:'Später', frQrScan:'Code scannen', scanT:'CODE SCANNEN', scanHint:'Richte die Kamera auf den QR-Code eines Freundes.', scanNoCam:'Kein Kamera-Zugriff. Du kannst den Link auch scannen und in Safari öffnen.', qrLinked:(n)=>n+' und du seid jetzt Freunde!', updT:'Neue Version verfügbar', updS:'Einmal neu laden genügt.', updGo:'Neu laden', updNo:'Später',
     saNameChg:'Ändern', saNameWait:'Änderbar ab', saColT:'Spieler-Farbe',
     saColSub:'Deine Standard-Farbe im Mehrspieler – in der Lobby pro Raum änderbar.', saColGo:'Übernehmen',
     saMore:'Namen, Farbe und weitere Optionen findest du in den Einstellungen.',
@@ -2215,7 +2215,7 @@ const STRINGS = {
     acctNameTaken:'This name is already taken.', acctRelogin:'Please sign in again and retry right away.',
     acctYes:'Yes', acctNo:'No',
     ptrPull:'↓ Pull to refresh', ptrRelease:'Release to refresh', ptrSync:'Syncing …', ptrDone:'Up to date ✓',
-    smGameT:'Game & display', smPrivT:'Privacy & visibility', svBack:'‹ Back', helpT:'Controls', helpBackT:'Back to start', helpBackS:'Swipe right from the left edge. Or tap KONTUR or the house at the top.', helpGlobeT:'Globe', helpGlobeS:'Double tap selects a country. Drag to rotate, pinch to zoom.', helpSetT:'Settings', helpSetS:'The gear opens and closes the settings. On subpages it takes you back to the menu.', helpKeyT:'Keyboard', helpKeyS:'On a computer you can play entirely with the keyboard. Escape closes open windows.', helpPtrT:'Refresh', helpPtrS:'Pull the start page down to reload.', swipeHintT:'Swipe from the left edge to go back', acctNudgeT:'Save your progress?', acctNudgeS:'Free account. Continue on any device.', acctNudgeGo:'Account', acctNudgeNo:'Later', frQrScan:'Scan a code', scanT:'SCAN A CODE', scanHint:'Point the camera at a friend’s QR code.', scanNoCam:'No camera access. You can also scan the link and open it in Safari.', qrLinked:(n)=>'You and '+n+' are now friends!', updT:'New version available', updS:'One reload is all it takes.', updGo:'Reload', updNo:'Later',
+    smGameT:'Game & display', smPrivT:'Privacy & visibility', svBack:'‹ Back', helpT:'Controls', helpBackT:'Back to start', helpBackS:'Tap KONTUR or the house at the top, or swipe the page right with your thumb. Swiping back does not work on the globe or in tables.', helpGlobeT:'Globe', helpGlobeS:'Rotate the globe with one finger, zoom with two. Double tap to select a country.', helpSetT:'Settings', helpSetS:'The gear opens and closes the settings. Arrow and cross take you back.', helpKeyT:'Keyboard', helpKeyS:'On a computer you can play entirely with the keyboard. Escape closes open windows.', helpPtrT:'Refresh', helpPtrS:'Pull the start page down to reload.', swipeHintT:'Swipe from the left edge to go back', acctNudgeT:'Save your progress?', acctNudgeS:'Free account. Continue on any device.', acctNudgeGo:'Account', acctNudgeNo:'Later', frQrScan:'Scan a code', scanT:'SCAN A CODE', scanHint:'Point the camera at a friend’s QR code.', scanNoCam:'No camera access. You can also scan the link and open it in Safari.', qrLinked:(n)=>'You and '+n+' are now friends!', updT:'New version available', updS:'One reload is all it takes.', updGo:'Reload', updNo:'Later',
     saNameChg:'Change', saNameWait:'Changeable from', saColT:'Player colour',
     saColSub:'Your default colour in multiplayer – changeable per room in the lobby.', saColGo:'Apply',
     saMore:'Name, colour and more options live in the settings.',
@@ -4877,14 +4877,22 @@ armReset($('resetStatsBtn'), ()=>{
 });
 document.addEventListener('keydown', e=>{             // Escape: eine Ebene zurueck (Laptop-Komfort)
   if(e.key!=='Escape') return;
+  /* Regel: Escape wirkt wie der primäre Schließknopf des OBERSTEN offenen Fensters,
+     Ebene für Ebene. Ausnahme: der Willkommens-Dialog (echte Entscheidung Konto/Gast). */
+  if(!$('flagLb').hidden){ $('flagLbX').onclick(); return; }
   if($('scanOverlay').classList.contains('open')){ if(window.scanStop) scanStop(); return; }
   if($('qrOverlay').classList.contains('open')){ if(window.qrHide) qrHide(); else $('qrOverlay').classList.remove('open'); return; }
+  if($('dbJumpAsk').classList.contains('open')){ $('dbJumpNo').onclick(); return; }
   if($('acctOverlay').classList.contains('open')){ $('acctClose').onclick(); return; }
   const ov=$('settingsOverlay');
-  if(!ov.classList.contains('open')) return;
-  const inMenu = $('svMenu').style.display !== 'none';
-  if(inMenu) $('settingsClose').onclick();
-  else if(window.svMenuOpen) window.svMenuOpen();
+  if(ov.classList.contains('open')){
+    const inMenu = $('svMenu').style.display !== 'none';
+    if(inMenu) $('settingsClose').onclick();
+    else if(window.svMenuOpen) window.svMenuOpen();
+    return;
+  }
+  if($('newsOverlay').classList.contains('open')){ $('newsClose').onclick(); return; }
+  if($('moveNote').classList.contains('open')){ $('moveNoteBtn').onclick(); return; }
 });
 $('settingsOverlay').addEventListener('touchmove', e=>{   // Hintergrund bleibt stehen
   const sh=e.target.closest('#settingsOverlay .sheet');
