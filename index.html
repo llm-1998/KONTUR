@@ -1064,7 +1064,7 @@
     backdrop-filter:blur(14px) saturate(1.35);-webkit-backdrop-filter:blur(14px) saturate(1.35)}
   .offline-bar{background:color-mix(in srgb, #3a2f16 76%, transparent);
     backdrop-filter:blur(14px) saturate(1.35);-webkit-backdrop-filter:blur(14px) saturate(1.35)}
-  #gTrainPill{background:color-mix(in srgb, var(--card) 72%, transparent);color:var(--ink);
+  #gTrainPill,#gGamePill{background:color-mix(in srgb, var(--card) 72%, transparent);color:var(--ink);
     border:1px solid var(--line);
     backdrop-filter:blur(14px) saturate(1.35);-webkit-backdrop-filter:blur(14px) saturate(1.35)}
 
@@ -1903,6 +1903,7 @@
   <button class="btn ghost fr-mini" id="updPillNo" data-i18n="updNo">Später</button>
 </div>
 <button class="btn" id="gTrainPill" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(26px + var(--sab));z-index:46;width:auto;padding:12px 22px;font-size:14px;box-shadow:0 8px 26px var(--shadow)" data-i18n="gTrainBack">← Zurück zum Training</button>
+<button class="btn" id="gGamePill" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(26px + var(--sab));z-index:46;width:auto;padding:12px 22px;font-size:14px;box-shadow:0 8px 26px var(--shadow)" data-i18n="gGameBack">← Zurück zum Spiel</button>
 <div id="swipeHint"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg><span data-i18n="swipeHintT">Wische vom linken Rand, um zurückzukommen</span></div>
 <div id="ptrPill">
   <svg class="ptr-ring" width="46" height="46" viewBox="0 0 46 46">
@@ -2048,7 +2049,7 @@ const STRINGS = {
     acctNameTaken:'Dieser Name ist schon vergeben.', acctRelogin:'Bitte neu anmelden und direkt erneut versuchen.',
     acctYes:'Ja', acctNo:'Nein',
     ptrPull:'↓ Ziehen zum Aktualisieren', ptrRelease:'Loslassen zum Aktualisieren', ptrSync:'Synchronisiere …', ptrDone:'Spielstand aktuell ✓',
-    smGameT:'Spiel & Darstellung', smPrivT:'Datenschutz & Sichtbarkeit', svBack:'‹ Zurück', helpT:'Bedienung', helpBackT:'Zurück zum Start', helpBackS:'Tippe oben auf KONTUR, das Haus oder wische die Seite mit dem Daumen nach rechts. Zurück-Wischen funktioniert nicht auf dem Globus und in Tabellen.', helpGlobeT:'Globus', helpGlobeS:'Drehe den Globus mit einem Finger, zoome mit zwei. Per Doppeltipp wählst du ein Land aus.', helpSetT:'Einstellungen', helpSetS:'Das Zahnrad öffnet und schließt die Einstellungen. Über Pfeil und Kreuz kommst du zurück.', helpKeyT:'Tastatur', helpKeyS:'Am Computer spielst du komplett mit der Tastatur. Escape schließt offene Fenster.', helpPtrT:'Aktualisieren', helpPtrS:'Ziehe die Startseite nach unten, um neu zu laden.', swipeHintT:'Wische vom linken Rand, um zurückzukommen', pixelS:'Schärfer mit jedem Versuch', acctNudgeT:'Fortschritt sichern?', acctNudgeS:'Kostenlos. Auf allen Geräten weiterspielen.', acctNudgeGo:'Konto', acctNudgeNo:'Später', frQrScan:'Code scannen', scanT:'CODE SCANNEN', scanHint:'Richte die Kamera auf den QR-Code eines Freundes.', scanNoCam:'Kein Kamera-Zugriff. Du kannst den Link auch scannen und in Safari öffnen.', qrLinked:(n)=>n+' und du seid jetzt Freunde!', updT:'Neue Version verfügbar', updS:'Einmal neu laden genügt.', updGo:'Neu laden', updNo:'Später',
+    smGameT:'Spiel & Darstellung', smPrivT:'Datenschutz & Sichtbarkeit', svBack:'‹ Zurück', helpT:'Bedienung', helpBackT:'Zurück zum Start', helpBackS:'Tippe oben auf KONTUR, das Haus oder wische die Seite mit dem Daumen nach rechts. Zurück-Wischen funktioniert nicht auf dem Globus und in Tabellen.', helpGlobeT:'Globus', helpGlobeS:'Drehe den Globus mit einem Finger, zoome mit zwei. Per Doppeltipp wählst du ein Land aus.', helpSetT:'Einstellungen', helpSetS:'Das Zahnrad öffnet und schließt die Einstellungen. Über Pfeil und Kreuz kommst du zurück.', helpKeyT:'Tastatur', helpKeyS:'Am Computer spielst du komplett mit der Tastatur. Escape schließt offene Fenster.', helpPtrT:'Aktualisieren', helpPtrS:'Ziehe die Startseite nach unten, um neu zu laden.', swipeHintT:'Wische vom linken Rand, um zurückzukommen', pixelS:'Schärfer mit jedem Versuch', gGameBack:'← Zurück zum Spiel', acctNudgeT:'Fortschritt sichern?', acctNudgeS:'Kostenlos. Auf allen Geräten weiterspielen.', acctNudgeGo:'Konto', acctNudgeNo:'Später', frQrScan:'Code scannen', scanT:'CODE SCANNEN', scanHint:'Richte die Kamera auf den QR-Code eines Freundes.', scanNoCam:'Kein Kamera-Zugriff. Du kannst den Link auch scannen und in Safari öffnen.', qrLinked:(n)=>n+' und du seid jetzt Freunde!', updT:'Neue Version verfügbar', updS:'Einmal neu laden genügt.', updGo:'Neu laden', updNo:'Später',
     saNameChg:'Ändern', saNameWait:'Änderbar ab', saColT:'Spieler-Farbe',
     saColSub:'Deine Standard-Farbe im Mehrspieler – in der Lobby pro Raum änderbar.', saColGo:'Übernehmen',
     saMore:'Namen, Farbe und weitere Optionen findest du in den Einstellungen.',
@@ -2219,7 +2220,7 @@ const STRINGS = {
     acctNameTaken:'This name is already taken.', acctRelogin:'Please sign in again and retry right away.',
     acctYes:'Yes', acctNo:'No',
     ptrPull:'↓ Pull to refresh', ptrRelease:'Release to refresh', ptrSync:'Syncing …', ptrDone:'Up to date ✓',
-    smGameT:'Game & display', smPrivT:'Privacy & visibility', svBack:'‹ Back', helpT:'Controls', helpBackT:'Back to start', helpBackS:'Tap KONTUR or the house at the top, or swipe the page right with your thumb. Swiping back does not work on the globe or in tables.', helpGlobeT:'Globe', helpGlobeS:'Rotate the globe with one finger, zoom with two. Double tap to select a country.', helpSetT:'Settings', helpSetS:'The gear opens and closes the settings. Arrow and cross take you back.', helpKeyT:'Keyboard', helpKeyS:'On a computer you can play entirely with the keyboard. Escape closes open windows.', helpPtrT:'Refresh', helpPtrS:'Pull the start page down to reload.', swipeHintT:'Swipe from the left edge to go back', pixelS:'Sharper with every try', acctNudgeT:'Save your progress?', acctNudgeS:'Free account. Continue on any device.', acctNudgeGo:'Account', acctNudgeNo:'Later', frQrScan:'Scan a code', scanT:'SCAN A CODE', scanHint:'Point the camera at a friend’s QR code.', scanNoCam:'No camera access. You can also scan the link and open it in Safari.', qrLinked:(n)=>'You and '+n+' are now friends!', updT:'New version available', updS:'One reload is all it takes.', updGo:'Reload', updNo:'Later',
+    smGameT:'Game & display', smPrivT:'Privacy & visibility', svBack:'‹ Back', helpT:'Controls', helpBackT:'Back to start', helpBackS:'Tap KONTUR or the house at the top, or swipe the page right with your thumb. Swiping back does not work on the globe or in tables.', helpGlobeT:'Globe', helpGlobeS:'Rotate the globe with one finger, zoom with two. Double tap to select a country.', helpSetT:'Settings', helpSetS:'The gear opens and closes the settings. Arrow and cross take you back.', helpKeyT:'Keyboard', helpKeyS:'On a computer you can play entirely with the keyboard. Escape closes open windows.', helpPtrT:'Refresh', helpPtrS:'Pull the start page down to reload.', swipeHintT:'Swipe from the left edge to go back', pixelS:'Sharper with every try', gGameBack:'← Back to the game', acctNudgeT:'Save your progress?', acctNudgeS:'Free account. Continue on any device.', acctNudgeGo:'Account', acctNudgeNo:'Later', frQrScan:'Scan a code', scanT:'SCAN A CODE', scanHint:'Point the camera at a friend’s QR code.', scanNoCam:'No camera access. You can also scan the link and open it in Safari.', qrLinked:(n)=>'You and '+n+' are now friends!', updT:'New version available', updS:'One reload is all it takes.', updGo:'Reload', updNo:'Later',
     saNameChg:'Change', saNameWait:'Changeable from', saColT:'Player colour',
     saColSub:'Your default colour in multiplayer – changeable per room in the lobby.', saColGo:'Apply',
     saMore:'Name, colour and more options live in the settings.',
@@ -2517,7 +2518,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.83 · Beta · 2026-12-21';
+const APP_VERSION = 'v2.84 · Beta · 2026-12-21';
 (function(){                                        // X-Knopf fuer alle Such- und Tipp-Felder
   const X='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   const flds=[];
@@ -3024,6 +3025,7 @@ function show(screen){
   $('regionChip').style.display = (screen===gameScreen||screen===trainScreen)?'':'none';
   $('homeBtn').style.display    = screen===startScreen?'none':'';
   { const tp=$('gTrainPill'); if(tp && screen!==globeScreen){ tp.style.display='none'; globeScreen.classList.remove('fromtrain'); } }
+  { const gp=$('gGamePill'); if(gp && screen!==globeScreen && screen!==gameScreen) gp.style.display='none'; }
   if(screen!==mpScreen && window.__revDocked && window.gRevStop) gRevStop();
   if(screen===fbScreen) window.fbHintDone=false;
   $('edgeStrip').style.display  = (screen===registerScreen||screen===globeScreen||screen===fbScreen||screen===dbScreen||screen===glossScreen||screen===frScreen||screen===lbScreen)?'':'none';
@@ -3821,7 +3823,12 @@ function closeOverlay(){ $('overlay').classList.remove('open','peek'); document.
 $('resCountry').onclick=()=>{
   const c=target;
   closeOverlay();
-  if(c && c.a2 && window.globeShow) window.globeShow(c.a2);
+  if(c && c.a2 && window.globeShow){ window.globeShow(c.a2); $('gGamePill').style.display=''; }
+};
+$('gGamePill').onclick = ()=>{
+  $('gGamePill').style.display='none';
+  show(gameScreen);
+  $('overlay').classList.add('open'); syncScrollLock();   // Ergebnis-Sheet wieder aufklappen
 };
 
 /* ---------- Sheet-Wischgeste (Touch fuer iOS, Maus fuer Desktop) ---------- */
@@ -4965,6 +4972,8 @@ document.addEventListener('keydown', e=>{             // Escape/Ruecktaste: eine
   if($('overlay').classList.contains('open')){ did(); $('menuBtn').onclick(); return; }   // Ergebnis-Sheet: Solo, Daily, Trainings-Abschluss
   if(mpScreen.classList.contains('active') && $('mpFinal').classList.contains('active')){ did(); $('mpExitBtn').onclick(); return; }   // Siegerehrung
   if(!$('fbDetail').hidden){ did(); $('fbDx').onclick(); return; }   // Laenderdetail im Faktenbuch
+  if(globeScreen.classList.contains('active') && $('gGamePill').style.display!=='none'){ did(); $('gGamePill').onclick(); return; }
+  if(globeScreen.classList.contains('active') && $('gTrainPill').style.display!=='none'){ did(); $('gTrainPill').onclick(); return; }
   if(!typing){                                         // Unterseite ohne offenes Fenster: Heimweg
     const sub=[registerScreen,globeScreen,fbScreen,dbScreen,glossScreen,frScreen,lbScreen].find(sc=>sc.classList.contains('active'));
     if(sub){ did(); show(startScreen); return; }
