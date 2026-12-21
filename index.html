@@ -2538,7 +2538,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.92 · Beta · 2026-12-21';
+const APP_VERSION = 'v2.93 · Beta · 2026-12-21';
 (function(){                                        // X-Knopf fuer alle Such- und Tipp-Felder
   const X='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   const flds=[];
@@ -3076,7 +3076,7 @@ function setupBoard(){
   const q = qt();
   $('silhouette').innerHTML =
     mode==='pixels' ? '<canvas id="pxCanvas" width="600" height="600" style="width:min(92%,350px);aspect-ratio:1/1;max-height:min(38dvh,350px);image-rendering:pixelated;opacity:0;animation:reveal .5s ease forwards"></canvas>' :
-    mode==='borders' ? '<svg viewBox="-45 -45 1090 1090"><path d="'+BORDERLINES[target.a2].d+'" style="fill:none;stroke:var(--ink);stroke-width:13;stroke-linecap:round;stroke-linejoin:round"/></svg>' :
+    mode==='borders' ? '<svg viewBox="-45 -45 1090 1090" width="800" height="800" xmlns="http://www.w3.org/2000/svg"><path d="'+BORDERLINES[target.a2].d+'" style="fill:none;stroke:var(--ink);stroke-width:13;stroke-linecap:round;stroke-linejoin:round"/></svg>' :
     (mode!=='daily' && diff==='x') ? svgFor(target) :
     q==='flag' ? `<div class="qflag">${bigFlagHtml(target.a2)}</div>` :
     q==='cap'  ? `<div class="capwrap">${svgFor(target,1)}<div class="qcapname">${cname(target)}</div></div>` :
