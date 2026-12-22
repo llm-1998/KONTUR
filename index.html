@@ -2181,6 +2181,7 @@ const STRINGS = {
     trainDoneText:(n,m)=>`Alle ${n} Umrisse dieser Auswahl richtig erkannt – ${m} davon gelten als sicher. Der Stapel wird neu gemischt. 🎉`,
     deckDone:n=>`Alle ${n} Länder dieser Auswahl durchgespielt – der Stapel wird neu gemischt. 🎉`,
     diffDescs:['Ikonische Formen zum Einstieg','Bekannte Länder mit gut lernbaren Umrissen','Fast alle Staaten der Welt','Wirklich alle – inklusive Zwergstaaten und Insel-Archipele'],
+    bdDiff4:'Alle Länder mit Landgrenze',
     qxDesc:'Extremstufe: errate die Hauptstadt am Umriss'
   },
   en: {
@@ -2352,6 +2353,7 @@ const STRINGS = {
     trainDoneText:(n,m)=>`All ${n} outlines in this selection recognized – ${m} of them mastered. Reshuffling the deck. 🎉`,
     deckDone:n=>`You've played all ${n} countries in this selection – reshuffling the deck. 🎉`,
     diffDescs:['Iconic shapes to get started','Well-known countries with learnable outlines','Almost every state in the world','Truly all of them – including microstates and island archipelagos'],
+    bdDiff4:'All countries with a land border',
     qxDesc:'Extreme: guess the capital from the outline'
   }
 };
@@ -2523,7 +2525,8 @@ function updateDiffHint(){
     return;
   }
   const n = DATA.filter(c => fits(c) && c.dl <= diff).length;
-  $('diffHint').innerHTML = `<b>${n} ${t('countries')}</b> · ${t('diffDescs')[diff-1]}`;
+  const desc = (bd && diff===4) ? t('bdDiff4') : t('diffDescs')[diff-1];
+  $('diffHint').innerHTML = `<b>${n} ${t('countries')}</b> · ${desc}`;
 }
 function renderDiffs(){
   const list=$('diffList'); list.innerHTML='';
