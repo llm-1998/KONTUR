@@ -2553,7 +2553,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.95 · Beta · 2026-12-22';
+const APP_VERSION = 'v2.96 · Beta · 2026-12-22';
 (function(){                                        // X-Knopf fuer alle Such- und Tipp-Felder
   const X='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   const flds=[];
@@ -3589,8 +3589,9 @@ input.addEventListener('input', ()=>{
   goBtn.disabled = !exactMatch(input.value);
   if(q.length<1){ closeSuggest(); return; }
   const guessed=new Set(guesses.map(g=>g.country.a2));
+  const rank=c=>((qt()!=='cap' && c.a2.toLowerCase()===q) ? 0 : fold(qLabel(c)).startsWith(q) ? 1 : 2);   // ISO-Volltreffer schlaegt Namensanfang schlaegt Rest
   const hits=pool.filter(c=>!guessed.has(c.a2)&&(fold(qLabel(c)).includes(q) || (qt()!=='cap' && ((ALIAS[c.a2]||'').includes(q) || c.a2.toLowerCase().startsWith(q)))))
-    .sort((a,b)=>fold(qLabel(a)).startsWith(q)===fold(qLabel(b)).startsWith(q)?qLabel(a).localeCompare(qLabel(b),lang):(fold(qLabel(a)).startsWith(q)?-1:1))
+    .sort((a,b)=>rank(a)-rank(b) || qLabel(a).localeCompare(qLabel(b),lang))
     .slice(0,6);
   if(!hits.length){ closeSuggest(); return; }
   suggest.innerHTML='';
@@ -6136,8 +6137,9 @@ mpInput.addEventListener('input', ()=>{
   const q=fold(mpInput.value.trim());
   mpGo.disabled=!mpExact(mpInput.value);
   if(q.length<1){ mpCloseSuggest(); return; }
+  const mpRank=c=>((mq()!=='cap' && c.a2.toLowerCase()===q) ? 0 : fold(mpLabel(c)).startsWith(q) ? 1 : 2);
   const hits=mpPoolNow().filter(c=>fold(mpLabel(c)).includes(q) || (mq()!=='cap' && ((ALIAS[c.a2]||'').includes(q) || c.a2.toLowerCase().startsWith(q))))
-    .sort((a,b)=>fold(mpLabel(a)).startsWith(q)===fold(mpLabel(b)).startsWith(q)?mpLabel(a).localeCompare(mpLabel(b),lang):(fold(mpLabel(a)).startsWith(q)?-1:1))
+    .sort((a,b)=>mpRank(a)-mpRank(b) || mpLabel(a).localeCompare(mpLabel(b),lang))
     .slice(0,6);
   if(!hits.length){ mpCloseSuggest(); return; }
   mpSuggest.innerHTML='';
