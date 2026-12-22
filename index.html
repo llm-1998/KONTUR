@@ -168,7 +168,7 @@
   .train-globebtn{transition:bottom .35s ease}
   .train-globebtn:active{transform:scale(.92)}
   #trainFactBtn{left:10px;right:auto}
-  #globeScreen.fromtrain .gp-reg{display:none}
+  #globeScreen.fromtrain .gp-reg,#globeScreen.fromgame .gp-reg{display:none}
   .flag-missing{font-size:13px;color:var(--ink-soft);font-weight:600;
     padding:10px 14px;border:1.5px dashed var(--line);border-radius:12px;display:inline-block}
   .qname{display:flex;align-items:center;justify-content:center;text-align:center;
@@ -183,7 +183,7 @@
   .reg-globe:active,.gp-reg:active{transform:scale(.99)}
   .gp-icons{display:flex;gap:10px;margin-top:17px}
   .gp-icons .gp-reg{margin-top:0;flex:1;padding:10px 0}
-  #globeScreen.fromtrain .gp-icons{display:none}
+  #globeScreen.fromtrain .gp-icons,#globeScreen.fromgame .gp-icons{display:none}
   .globe-wrap{position:relative;background:var(--card);border:1.5px solid var(--line);
     border-radius:var(--radius);overflow:hidden;isolation:isolate;transform:translateZ(0)}
   #globeSvg{display:block;width:100%;height:auto;touch-action:none;cursor:grab;border-radius:inherit;
@@ -2553,7 +2553,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.96 · Beta · 2026-12-22';
+const APP_VERSION = 'v2.97 · Beta · 2026-12-22';
 (function(){                                        // X-Knopf fuer alle Such- und Tipp-Felder
   const X='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   const flds=[];
@@ -3065,7 +3065,7 @@ function show(screen){
   $('regionChip').style.display = (screen===gameScreen||screen===trainScreen)?'':'none';
   $('homeBtn').style.display    = screen===startScreen?'none':'';
   { const tp=$('gTrainPill'); if(tp && screen!==globeScreen){ tp.style.display='none'; globeScreen.classList.remove('fromtrain'); } }
-  { const gp=$('gGamePill'); if(gp && screen!==globeScreen && screen!==gameScreen) gp.style.display='none'; }
+  { const gp=$('gGamePill'); if(gp && screen!==globeScreen && screen!==gameScreen){ gp.style.display='none'; globeScreen.classList.remove('fromgame'); } }
   if(screen!==mpScreen && window.__revDocked && window.gRevStop) gRevStop();
   if(screen===fbScreen) window.fbHintDone=false;
   $('edgeStrip').style.display  = (screen===registerScreen||screen===globeScreen||screen===fbScreen||screen===dbScreen||screen===glossScreen||screen===faqScreen||screen===frScreen||screen===lbScreen)?'':'none';
@@ -3883,10 +3883,11 @@ function closeOverlay(){ $('overlay').classList.remove('open','peek'); document.
 $('resCountry').onclick=()=>{
   const c=target;
   closeOverlay();
-  if(c && c.a2 && window.globeShow){ window.globeShow(c.a2); $('gGamePill').style.display=''; }
+  if(c && c.a2 && window.globeShow){ window.globeShow(c.a2); $('gGamePill').style.display=''; globeScreen.classList.add('fromgame'); }
 };
 $('gGamePill').onclick = ()=>{
   $('gGamePill').style.display='none';
+  globeScreen.classList.remove('fromgame');
   show(gameScreen);
   $('overlay').classList.add('open'); syncScrollLock();   // Ergebnis-Sheet wieder aufklappen
 };
