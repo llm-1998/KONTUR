@@ -2456,7 +2456,7 @@ const bdSvgFor = a2c => {              // Borders: gleiche viewBox wie svgFor ->
   const [,, w, h] = e.vb.split(' ').map(Number);
   const W = w>=h ? 800 : Math.round(800*w/h);
   const H = w>=h ? Math.round(800*h/w) : 800;
-  const sw = (Math.max(w,h)*0.011).toFixed(1);
+  const sw = (Math.max(w,h)*0.009).toFixed(1);
   return `<svg viewBox="${e.vb}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg"><path d="${e.d}" style="fill:none;stroke:var(--ink);stroke-width:${sw};stroke-linecap:round;stroke-linejoin:round"/></svg>`;
 };
 
@@ -2550,7 +2550,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.91 · Beta · 2026-12-22';
+const APP_VERSION = 'v2.92 · Beta · 2026-12-22';
 (function(){                                        // X-Knopf fuer alle Such- und Tipp-Felder
   const X='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   const flds=[];
