@@ -351,7 +351,7 @@
     background-size:22px 22px;opacity:.55}
   .silhouette{position:relative;width:100%;aspect-ratio:1/1;max-height:min(42dvh,380px);
     display:flex;align-items:center;justify-content:center;margin:0 auto}
-  .silhouette svg{max-width:92%;max-height:min(38dvh,350px);width:auto;height:auto}
+  .silhouette svg,.silhouette canvas{max-width:92%;max-height:min(38dvh,350px);width:auto;height:auto}
   .silhouette{overflow:hidden}
   .capwrap{display:flex;align-items:center;justify-content:center;max-width:100%;min-height:0;height:100%;width:100%}
   .capwrap svg{flex:0 1 auto;min-height:0;z-index:1}
@@ -2553,7 +2553,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.93 · Beta · 2026-12-22';
+const APP_VERSION = 'v2.95 · Beta · 2026-12-22';
 (function(){                                        // X-Knopf fuer alle Such- und Tipp-Felder
   const X='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   const flds=[];
@@ -3091,7 +3091,7 @@ function setupBoard(){
   $('regionChip').textContent = (mode==='daily' ? REGIONS[0][lang] : region[lang]).toUpperCase();
   const q = qt();
   $('silhouette').innerHTML =
-    mode==='pixels' ? '<canvas id="pxCanvas" width="600" height="600" style="max-width:min(92%,350px);max-height:min(38dvh,350px);width:auto;height:auto;image-rendering:pixelated;opacity:0;animation:reveal .5s ease forwards"></canvas>' :
+    mode==='pixels' ? '<canvas id="pxCanvas" width="600" height="600" style="image-rendering:pixelated;opacity:0;animation:reveal .5s ease forwards"></canvas>' :
     mode==='borders' ? bdSvgFor(target.a2) :
     (mode!=='daily' && diff==='x') ? svgFor(target) :
     q==='flag' ? `<div class="qflag">${bigFlagHtml(target.a2)}</div>` :
