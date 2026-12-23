@@ -15,8 +15,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="KONTUR – Länderquiz">
 <meta property="og:description" content="Erkenne das Land am Umriss. 233 Länder, Tages-Challenge, Training – kostenlos und werbefrei.">
-<meta property="og:url" content="https://llm-1998.github.io/KONTUR/">
-<meta property="og:image" content="https://llm-1998.github.io/KONTUR/social-preview.png">
+<meta property="og:url" content="https://kontur-app.com/">
+<meta property="og:image" content="https://kontur-app.com/social-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -850,6 +850,7 @@
   .st-card .st-row:last-child{border-bottom:none}
   .st-row b{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;color:var(--ink)}
   .st-row span{color:var(--ink-soft)}
+  .fr-new{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-left:8px;flex:none}
   #glossScreen,#faqScreen,#statScreen{padding-bottom:calc(38px + env(safe-area-inset-bottom))}
   #duelScreen{padding-bottom:calc(2px + env(safe-area-inset-bottom))}
   .duel-hud{position:relative;text-align:center;margin:6px 0 18px;padding-top:52px}
@@ -2573,7 +2574,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.100 · Beta · 2026-12-22';
+const APP_VERSION = 'v2.99 · Beta · 2026-12-23';
 (function(){                                        // X-Knopf fuer alle Such- und Tipp-Felder
   const X='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   const flds=[];
@@ -6667,6 +6668,7 @@ PRIVS.forEach(([k,id])=>{
 
 /* ---------- Freunde ---------- */
 let frData={req:{},fr:{},bl:{}};
+let frNewSet={}, frReqCnt=0, frNewCnt=0;
 async function frLoad(){
   const u=acctUser();
   if(!u || u.isAnonymous){ frRender(); return; }
@@ -6679,7 +6681,19 @@ async function frLoad(){
   Object.keys(frData.req).forEach(fid=>{            // Anfragen von Blockierten still entsorgen
     if(frData.bl[fid]){ rdb().ref('freq/'+u.uid+'/'+fid).remove().catch(()=>{}); delete frData.req[fid]; }
   });
+  // Neue Freunde erkennen (z. B. Anfrage wurde angenommen, waehrend die App zu war)
+  const fids=Object.keys(frData.fr);
+  const known=store.get('kontur.frknown');
+  frNewSet={};
+  if(known){ fids.forEach(f=>{ if(!known[f]) frNewSet[f]=1; }); }
+  else if(fids.length){ store.set('kontur.frknown', Object.fromEntries(fids.map(f=>[f,1]))); }
+  frNewCnt=Object.keys(frNewSet).length;
+  frBadgeUpd();
   frRender();
+  if(frScreen.classList.contains('active') && fids.length){
+    store.set('kontur.frknown', Object.fromEntries(fids.map(f=>[f,1])));
+    frNewCnt=0; frBadgeUpd();
+  }
 }
 function frBtn(lbl,cls,fn){ const b=document.createElement('button'); b.className='btn ghost fr-mini'+(cls?' '+cls:''); b.textContent=lbl; b.onclick=fn; return b; }
 function frRender(){
@@ -6713,6 +6727,7 @@ function frRender(){
     const f=frData.fr[fid]||{};
     const row=document.createElement('div'); row.className='fr-row';
     const nm=document.createElement('b'); nm.textContent=f.n||'?'; row.appendChild(nm);
+    if(frNewSet[fid]){ const d=document.createElement('span'); d.className='fr-new'; row.appendChild(d); }
     const act=document.createElement('div'); act.className='fr-acts'; act.style.display='none';
     const rep2=document.createElement('div'); rep2.className='fr-acts'; rep2.style.display='none';
     row.appendChild(frBtn('⋯','',()=>{ act.style.display = act.style.display==='none' ? '' : 'none'; rep2.style.display='none'; }));
@@ -19367,6 +19382,8 @@ function frBadge(n){
   b.style.display = n>0 ? 'flex' : 'none';
   b.textContent = n>9 ? '9+' : String(n);
 }
+function frBadgeUpd(){ frBadge(frReqCnt + frNewCnt); }
+window.frBadgeUpd=frBadgeUpd;
 async function frWatch(){
   const u=acctUser(); if(!u || u.isAnonymous || frReqRef) return;
   const bl=await rdb().ref('blocks/'+u.uid).get().catch(()=>null);
@@ -19381,7 +19398,7 @@ async function frWatch(){
       if(!frSeen[id]){ frSeen[id]=1; frPillQ.push({id:id, n:(v&&v.n)}); }
     });
     Object.keys(frSeen).forEach(id=>{ if(!all[id]) delete frSeen[id]; });
-    frBadge(cnt);
+    frReqCnt=cnt; frBadgeUpd();
     frPillShow();
   });
   frLoad();
@@ -19389,7 +19406,7 @@ async function frWatch(){
 }
 function frUnwatch(){
   if(frReqRef){ frReqRef.off(); frReqRef=null; }
-  frPillQ=[]; frSeen={}; frBadge(0);
+  frPillQ=[]; frSeen={}; frReqCnt=0; frNewCnt=0; frNewSet={}; frBadge(0);
   if(frPillCur){ $('frPill').classList.remove('show'); frPillCur=null; }
   mpInvUnwatch();
 }
