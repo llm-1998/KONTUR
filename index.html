@@ -678,7 +678,7 @@
   .train-foot .mastery{justify-self:start}
   .train-foot .skiplink{justify-self:end}
   .foot-mid{display:flex;gap:8px;justify-content:center}
-  #registerScreen,#globeScreen,#fbScreen,#dbScreen,#glossScreen,#faqScreen,#statScreen,#frScreen,#lbScreen{touch-action:pan-y}
+  #registerScreen,#globeScreen,#fbScreen,#dbScreen,#glossScreen,#faqScreen,#statScreen,#achScreen,#frScreen,#lbScreen{touch-action:pan-y}
   #edgeStrip{position:fixed;left:0;top:0;bottom:0;width:30px;z-index:45;
     touch-action:none;display:none}
   .swiping .reg-searchwrap::before{left:0;right:0}
@@ -851,7 +851,10 @@
   .st-row b{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;color:var(--ink)}
   .st-row span{color:var(--ink-soft)}
   .fr-new{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-left:8px;flex:none}
-  #glossScreen,#faqScreen,#statScreen{padding-bottom:calc(38px + env(safe-area-inset-bottom))}
+  .ach-wip{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:13vh;padding:0 28px}
+  .ach-wip h3{font-size:16px;margin:16px 0 4px;color:var(--ink)}
+  .ach-wip p{font-size:13.5px;line-height:1.55;color:var(--ink-soft);margin:0}
+  #glossScreen,#faqScreen,#statScreen,#achScreen{padding-bottom:calc(38px + env(safe-area-inset-bottom))}
   #duelScreen{padding-bottom:calc(2px + env(safe-area-inset-bottom))}
   .duel-hud{position:relative;text-align:center;margin:6px 0 18px;padding-top:52px}
   .duel-corner{position:absolute;top:0;right:0;text-align:right}
@@ -1059,9 +1062,9 @@
   .mp-finalbar{background:color-mix(in srgb, var(--bg) 70%, transparent);
     backdrop-filter:blur(16px) saturate(1.35);-webkit-backdrop-filter:blur(16px) saturate(1.35)}
   body.glasshead header::before{bottom:calc(-1 * var(--glassext, 36px))}
-  body.glasshead #glossScreen .fb-sticky,body.glasshead #faqScreen .fb-sticky,body.glasshead #statScreen .fb-sticky{background:transparent;
+  body.glasshead #glossScreen .fb-sticky,body.glasshead #faqScreen .fb-sticky,body.glasshead #statScreen .fb-sticky,body.glasshead #achScreen .fb-sticky{background:transparent;
     backdrop-filter:none;-webkit-backdrop-filter:none;z-index:41}
-  body.glasshead #glossScreen .fb-sticky::after,body.glasshead #faqScreen .fb-sticky::after,body.glasshead #statScreen .fb-sticky::after{display:none}
+  body.glasshead #glossScreen .fb-sticky::after,body.glasshead #faqScreen .fb-sticky::after,body.glasshead #statScreen .fb-sticky::after,body.glasshead #achScreen .fb-sticky::after{display:none}
   body.scrolled .reg-searchwrap::after, body.scrolled .fb-sticky::after{opacity:0}
   button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   button,[tabindex],input{scroll-margin-top:calc(72px + var(--sat));scroll-margin-bottom:calc(96px + var(--sab))}
@@ -1194,6 +1197,10 @@
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
       <span data-i18n="fbOpen">Faktenbuch</span>
       <span class="fb-mini" id="fbMini"></span>
+    </button>
+    <button class="reg-open" id="achBtn" style="margin-top:10px">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14.8" r="5.4"/><path d="M9.2 10.3 7 3h3.4l1.6 5 1.6-5H17l-2.2 7.3"/></svg>
+      <span data-i18n="achBtnT">Errungenschaften</span>
     </button>
     <div class="label" data-i18n="lblLookup">NACHSCHLAGEN</div>
     <button class="reg-open" id="regBtn">
@@ -1589,6 +1596,24 @@
     </div>
   </div>
   <div id="statList"></div>
+</section>
+<section class="screen" id="achScreen">
+  <div class="fb-sticky">
+    <div class="fb-toprow">
+      <div class="fb-title" data-i18n="achPageT">ERRUNGENSCHAFTEN</div>
+    </div>
+  </div>
+  <div class="ach-wip">
+    <svg width="210" height="174" viewBox="0 0 200 165" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="28" y="28" width="144" height="52" rx="10"/>
+      <path d="M62 80v55M138 80v55"/>
+      <path d="M30 150h140" stroke="var(--ink-soft)"/>
+      <path d="M40 28h14" stroke="var(--accent)"/>
+      <text x="100" y="64" text-anchor="middle" font-size="30" font-weight="800" letter-spacing="6" fill="var(--accent)" stroke="none">WIP</text>
+    </svg>
+    <h3 data-i18n="achWipT">Hier entsteht gerade etwas.</h3>
+    <p data-i18n="achWipS">Die Errungenschaften sind in Arbeit.</p>
+  </div>
 </section>
 <section class="screen" id="frScreen">
   <div class="fb-sticky">
@@ -2090,6 +2115,7 @@ const STRINGS = {
     acctYes:'Ja', acctNo:'Nein',
     ptrPull:'↓ Ziehen zum Aktualisieren', ptrRelease:'Loslassen zum Aktualisieren', ptrSync:'Synchronisiere …', ptrDone:'Spielstand aktuell ✓',
     statT:'Statistik', statTitle:'DEINE STATISTIK',
+    achBtnT:'Errungenschaften', achPageT:'ERRUNGENSCHAFTEN', achWipT:'Hier entsteht gerade etwas.', achWipS:'Die Errungenschaften sind in Arbeit.',
     smGameT:'Spiel & Darstellung', smPrivT:'Datenschutz & Sichtbarkeit', svBack:'‹ Zurück', helpT:'Bedienung', helpBackT:'Zurück zum Start', helpBackS:'Tippe oben auf KONTUR, das Haus oder wische die Seite mit dem Daumen nach rechts. Zurück-Wischen funktioniert nicht auf dem Globus und in Tabellen.', helpGlobeT:'Globus', helpGlobeS:'Drehe den Globus mit einem Finger, zoome mit zwei. Per Doppeltipp wählst du ein Land aus.', helpSetT:'Einstellungen', helpSetS:'Das Zahnrad öffnet und schließt die Einstellungen. Über Pfeil und Kreuz kommst du zurück.', helpKeyT:'Tastatur', helpKeyS:'Am Computer spielst du komplett mit der Tastatur. Escape schließt offene Fenster.', helpPtrT:'Aktualisieren', helpPtrS:'Ziehe die Startseite nach unten, um neu zu laden.', faqT:'Fragen & Antworten', faqTitle:'FRAGEN & ANTWORTEN', faq1T:'Verliere ich meine Flammen, wenn ich die Tages-Challenge nicht löse?', faq1S:'Nein. Die Flamme zählt abgeschlossene Challenges, das Ergebnis ist egal. Nur ein ausgelassener Tag löscht die Serie.', faq2T:'Wann wechselt die Tages-Challenge?', faq2S:'Um Mitternacht Weltzeit (UTC). In Deutschland ist das 1 Uhr nachts, zur Sommerzeit 2 Uhr. Alle rätseln weltweit dasselbe Land.', faq3T:'Brauche ich ein Konto?', faq3S:'Nein. Ein kostenloses Konto lohnt sich für den Spielstand auf mehreren Geräten, Freunde und Bestenlisten.', faq4T:'Funktioniert KONTUR offline?', faq4S:'Weitgehend ja. Nach dem ersten Besuch laufen Solo-Modi und Training auch ohne Verbindung. Online braucht es für Mehrspieler, Bestenlisten und Konto.', faq5T:'Wie installiere ich KONTUR als App?', faq5S:'Öffne kontur-app.com im Browser und wähle „Zum Home-Bildschirm hinzufügen“. iPhone: Teilen-Menü in Safari. Android: Browser-Menü.', faq6T:'Was kostet KONTUR?', faq6S:'Nichts. KONTUR ist kostenlos, werbefrei und ohne Tracking.', swipeHintT:'Wische nach rechts, um zurückzukommen', pixelS:'Schärfer mit jedem Versuch', gGameBack:'← Zurück zum Spiel', bordersS:'Nur die Landgrenzen zählen', acctNudgeT:'Fortschritt sichern?', acctNudgeS:'Kostenlos. Auf allen Geräten weiterspielen.', acctNudgeGo:'Konto', acctNudgeNo:'Später', frQrScan:'Code scannen', scanT:'CODE SCANNEN', scanHint:'Richte die Kamera auf den QR-Code eines Freundes.', scanNoCam:'Kein Kamera-Zugriff. Du kannst den Link auch scannen und in Safari öffnen.', qrLinked:(n)=>n+' und du seid jetzt Freunde!', updT:'Neue Version verfügbar', updS:'Einmal neu laden genügt.', updGo:'Neu laden', updNo:'Später',
     saNameChg:'Ändern', saNameWait:'Änderbar ab', saColT:'Spieler-Farbe',
     saColSub:'Deine Standard-Farbe im Mehrspieler – in der Lobby pro Raum änderbar.', saColGo:'Übernehmen',
@@ -2263,6 +2289,7 @@ const STRINGS = {
     acctYes:'Yes', acctNo:'No',
     ptrPull:'↓ Pull to refresh', ptrRelease:'Release to refresh', ptrSync:'Syncing …', ptrDone:'Up to date ✓',
     statT:'Statistics', statTitle:'YOUR STATS',
+    achBtnT:'Achievements', achPageT:'ACHIEVEMENTS', achWipT:'Something is being built here.', achWipS:'Achievements are in the works.',
     smGameT:'Game & display', smPrivT:'Privacy & visibility', svBack:'‹ Back', helpT:'Controls', helpBackT:'Back to start', helpBackS:'Tap KONTUR or the house at the top, or swipe the page right with your thumb. Swiping back does not work on the globe or in tables.', helpGlobeT:'Globe', helpGlobeS:'Rotate the globe with one finger, zoom with two. Double tap to select a country.', helpSetT:'Settings', helpSetS:'The gear opens and closes the settings. Arrow and cross take you back.', helpKeyT:'Keyboard', helpKeyS:'On a computer you can play entirely with the keyboard. Escape closes open windows.', helpPtrT:'Refresh', helpPtrS:'Pull the start page down to reload.', faqT:'Questions & answers', faqTitle:'QUESTIONS & ANSWERS', faq1T:'Do I lose my flames if I fail the daily challenge?', faq1S:'No. The flame counts completed challenges, win or lose. Only a skipped day ends the streak.', faq2T:'When does the daily challenge change?', faq2S:'At midnight UTC. Everyone worldwide puzzles over the same country.', faq3T:'Do I need an account?', faq3S:'No. A free account is worth it for progress on multiple devices, friends and leaderboards.', faq4T:'Does KONTUR work offline?', faq4S:'Mostly yes. After your first visit, solo modes and training run without a connection. Multiplayer, leaderboards and account features need you online.', faq5T:'How do I install KONTUR as an app?', faq5S:'Open kontur-app.com in your browser and choose “Add to Home Screen”. iPhone: share menu in Safari. Android: browser menu.', faq6T:'What does KONTUR cost?', faq6S:'Nothing. KONTUR is free, ad-free and without tracking.', swipeHintT:'Swipe right to go back', pixelS:'Sharper with every try', gGameBack:'← Back to the game', bordersS:'Only land borders count', acctNudgeT:'Save your progress?', acctNudgeS:'Free account. Continue on any device.', acctNudgeGo:'Account', acctNudgeNo:'Later', frQrScan:'Scan a code', scanT:'SCAN A CODE', scanHint:'Point the camera at a friend’s QR code.', scanNoCam:'No camera access. You can also scan the link and open it in Safari.', qrLinked:(n)=>'You and '+n+' are now friends!', updT:'New version available', updS:'One reload is all it takes.', updGo:'Reload', updNo:'Later',
     saNameChg:'Change', saNameWait:'Changeable from', saColT:'Player colour',
     saColSub:'Your default colour in multiplayer – changeable per room in the lobby.', saColGo:'Apply',
@@ -2574,7 +2601,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v2.99 · Beta · 2026-12-23';
+const APP_VERSION = 'v3.00 · Beta · 2026-12-23';
 (function(){                                        // X-Knopf fuer alle Such- und Tipp-Felder
   const X='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   const flds=[];
@@ -3080,10 +3107,11 @@ const dbScreen=$('dbScreen');
 const glossScreen=$('glossScreen');
 const faqScreen=$('faqScreen');
 const statScreen=$('statScreen');
+const achScreen=$('achScreen');
 const duelScreen=$('duelScreen');
 function show(screen){
   if(screen!==startScreen && startScreen.classList.contains('active')) startScroll=window.scrollY;  // Position merken
-  [startScreen,gameScreen,registerScreen,trainScreen,mpScreen,globeScreen,fbScreen,dbScreen,glossScreen,faqScreen,statScreen,duelScreen,frScreen,lbScreen].forEach(s=>s.classList.remove('active'));
+  [startScreen,gameScreen,registerScreen,trainScreen,mpScreen,globeScreen,fbScreen,dbScreen,glossScreen,faqScreen,statScreen,achScreen,duelScreen,frScreen,lbScreen].forEach(s=>s.classList.remove('active'));
   screen.classList.add('active');
   $('regionChip').style.display = (screen===gameScreen||screen===trainScreen)?'':'none';
   $('homeBtn').style.display    = screen===startScreen?'none':'';
@@ -3091,7 +3119,7 @@ function show(screen){
   { const gp=$('gGamePill'); if(gp && screen!==globeScreen && screen!==gameScreen){ gp.style.display='none'; globeScreen.classList.remove('fromgame'); } }
   if(screen!==mpScreen && window.__revDocked && window.gRevStop) gRevStop();
   if(screen===fbScreen) window.fbHintDone=false;
-  $('edgeStrip').style.display  = (screen===registerScreen||screen===globeScreen||screen===fbScreen||screen===dbScreen||screen===glossScreen||screen===faqScreen||screen===statScreen||screen===frScreen||screen===lbScreen)?'':'none';
+  $('edgeStrip').style.display  = (screen===registerScreen||screen===globeScreen||screen===fbScreen||screen===dbScreen||screen===glossScreen||screen===faqScreen||screen===statScreen||screen===achScreen||screen===frScreen||screen===lbScreen)?'':'none';
   $('dbBack').style.display = (screen===dbScreen && window.dbReturnA2) ? 'flex' : 'none';
   /* Wisch-Hinweis: einmalig beim ersten Besuch einer Unterseite (nicht Globus: dort wird gezogen) */
   if(screen!==startScreen && screen!==globeScreen && $('edgeStrip').style.display!=='none' && !store0('kontur.hint.swipe')){
@@ -3101,8 +3129,8 @@ function show(screen){
   }
   if(screen===startScreen) $('swipeHint').classList.remove('show');
   if(screen===startScreen && window.acctNudgeCheck) window.acctNudgeCheck();
-  document.body.classList.toggle('glasshead', screen===glossScreen||screen===faqScreen||screen===statScreen);
-  if(screen===glossScreen||screen===faqScreen||screen===statScreen) requestAnimationFrame(()=>{
+  document.body.classList.toggle('glasshead', screen===glossScreen||screen===faqScreen||screen===statScreen||screen===achScreen);
+  if(screen===glossScreen||screen===faqScreen||screen===statScreen||screen===achScreen) requestAnimationFrame(()=>{
     const b=document.querySelector('#'+screen.id+' .fb-sticky');
     if(b) document.documentElement.style.setProperty('--glassext', b.offsetHeight+'px');
   });
@@ -5148,7 +5176,7 @@ document.addEventListener('keydown', e=>{             // Escape/Ruecktaste: eine
   if(globeScreen.classList.contains('active') && $('gGamePill').style.display!=='none'){ did(); $('gGamePill').onclick(); return; }
   if(globeScreen.classList.contains('active') && $('gTrainPill').style.display!=='none'){ did(); $('gTrainPill').onclick(); return; }
   if(!typing){                                         // Unterseite ohne offenes Fenster: Heimweg
-    const sub=[registerScreen,globeScreen,fbScreen,dbScreen,glossScreen,faqScreen,statScreen,frScreen,lbScreen].find(sc=>sc.classList.contains('active'));
+    const sub=[registerScreen,globeScreen,fbScreen,dbScreen,glossScreen,faqScreen,statScreen,achScreen,frScreen,lbScreen].find(sc=>sc.classList.contains('active'));
     if(sub){ did(); show(startScreen); return; }
   }
 });
@@ -6637,6 +6665,7 @@ $('smPriv').onclick = ()=>{ svView('svPriv'); privRender(); };
 $('smHelp').onclick = ()=>{ svView('svHelp'); };
 $('faqBtn').onclick = ()=>{ buildFaq(); show(faqScreen); };
 $('statBtn').onclick = ()=>{ buildStats(); show(statScreen); };
+$('achBtn').onclick = ()=>{ show(achScreen); };
 $('smReset').onclick = ()=>{ svView('svReset'); const u=acctUser(); $('svDelWrap').style.display = (u && !u.isAnonymous) ? '' : 'none'; };
 $('svBack').onclick = ()=>{ svView('svMenu'); };
 /* Sichtbarkeits-Regler */
