@@ -440,6 +440,7 @@
     background:color-mix(in srgb, var(--card) 72%, transparent);
     backdrop-filter:blur(16px) saturate(1.35);-webkit-backdrop-filter:blur(16px) saturate(1.35);
     animation:up .35s cubic-bezier(.2,.8,.2,1)}
+  #acctOverlay .sheet{max-height:calc(100dvh - 20px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(30px + var(--sab))}
   #settingsOverlay .sheet{background:color-mix(in srgb, var(--card) 72%, transparent);
     backdrop-filter:blur(16px) saturate(1.35);-webkit-backdrop-filter:blur(16px) saturate(1.35);
     max-height:none;
@@ -2601,7 +2602,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v3.00 · Beta · 2026-12-23';
+const APP_VERSION = 'v3.01 · Beta · 2026-12-25';
 (function(){                                        // X-Knopf fuer alle Such- und Tipp-Felder
   const X='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   const flds=[];
@@ -6149,21 +6150,25 @@ function renderFinal(){
   rqb.disabled = !!req;
   rqb.textContent = req ? t('mpReqSent') : t('mpReqAsk');
   const rows=$('mpFinalRows'); rows.innerHTML='';
-  const medals=['🥇','🥈','🥉','4.'];
   const tt=totals();
-  const maxP=Math.max(...Object.values(tt), 1);
-  Object.entries(tt).sort((a,b)=>b[1]-a[1]).forEach(([id,pts],i)=>{
+  const vals=Object.values(tt);
+  const maxP=Math.max(...vals, 1);
+  const placeOf=pts=>1+vals.filter(v=>v>pts).length;   // Gleichstand teilt den Platz
+  const medal=p=>p===1?'🥇':p===2?'🥈':p===3?'🥉':p+'.';
+  Object.entries(tt).sort((a,b)=>b[1]-a[1]).forEach(([id,pts])=>{
     const div=document.createElement('div'); div.className='mp-stand'+(id===pid?' me':'');
     div.innerHTML=`<div class="bar" data-w="${Math.max(4, Math.round(pts/maxP*100))}"></div>`+
-      `<span>${medals[i]||''} ${esc(nameOf(id))}</span><span class="pts">${fmtPts(pts)}</span>`;
+      `<span>${medal(placeOf(pts))} ${esc(nameOf(id))}</span><span class="pts">${fmtPts(pts)}</span>`;
     rows.appendChild(div);
   });
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     rows.querySelectorAll('.bar').forEach(b=>{ b.style.width=b.dataset.w+'%'; });
+    const fb=$('mpFinalBar');
+    if(fb && fb.offsetHeight) $('mpFinal').style.paddingBottom=(fb.offsetHeight+28)+'px';
   }));
   // Spruch je Leistung
   const order=Object.entries(tt).sort((a,b)=>b[1]-a[1]).map(([id])=>id);
-  const myRank=order.indexOf(pid)+1;
+  const myRank=placeOf(tt[pid]||0);
   const duelG=room.cfg&&(room.cfg.g||0)===1;
   if(!duelG && (room.countries||[]).length && room.guesses) revDockStart(); else gRevStop();
   const n=duelG ? mpDuelRC().length : (room.countries||[]).length;
@@ -6225,10 +6230,12 @@ $('mpReqNo').onclick=()=>{ if(roomRef && isHost) roomRef.child('req').set(null);
 $('mpShareResBtn').onclick=async ()=>{
   if(!room) return;
   const reg=REGIONS[room.cfg.r]||REGIONS[0];
-  const medals=['🥇','🥈','🥉','4.'];
   const tt=totals();
+  const vals=Object.values(tt);
+  const placeOf=pts=>1+vals.filter(v=>v>pts).length;
+  const medal=p=>p===1?'🥇':p===2?'🥈':p===3?'🥉':p+'.';
   const lines=Object.entries(tt).sort((a,b)=>b[1]-a[1])
-    .map(([id,pts],i)=>`${medals[i]||''} ${nameOf(id)}: ${fmtPts(pts)}`);
+    .map(([id,pts])=>`${medal(placeOf(pts))} ${nameOf(id)}: ${fmtPts(pts)}`);
   const text=`KONTUR – ${t('mpShareHead')} · ${reg[lang]} · ${(room.cfg.g||0)===1 ? t((DUELCATS[room.cfg.dc||0]||DUELCATS[0])[1]) : t('diffs')[room.cfg.d-1]}\n\n${lines.join('\n')}\n\n${shareUrl()}`;
   if(navigator.share){ try{ await navigator.share({text}); return; }catch(e){} }
   try{ await navigator.clipboard.writeText(text); mpToast(t('copied')); }catch(e){}
@@ -6540,7 +6547,12 @@ window.gRevStop=function(){
   $('mpFinalBar').classList.remove('folded');
 };
 $('revAnimSw').onclick=()=>{ const on=!revAnim(); store.set('kontur.revanim', on?'1':'0'); $('revAnimSw').classList.toggle('on', on); };
-$('mpBarTgl').onclick=()=>$('mpFinalBar').classList.toggle('folded');
+$('mpBarTgl').onclick=()=>{
+  const fb=$('mpFinalBar');
+  fb.classList.toggle('folded');
+  const upd=()=>{ if(fb.offsetHeight) $('mpFinal').style.paddingBottom=(fb.offsetHeight+28)+'px'; };
+  requestAnimationFrame(upd); setTimeout(upd,380);
+};
 
 
 
