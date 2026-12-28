@@ -612,7 +612,7 @@
   #mpPill.show.pill2{transform:translateX(-50%) translateY(58px)}
   #frPill .frp-t,#mpPill .frp-t,#acctPill .frp-t,#updPill .frp-t{min-width:0}
   #frPill b,#mpPill b,#acctPill b,#updPill b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  #frPill small,#mpPill small,#acctPill small,#updPill small{font-size:11px;color:var(--ink-soft);white-space:nowrap}
+  #frPill small,#mpPill small,#acctPill small,#updPill small{display:block;font-size:11px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #mpInvList{margin-top:10px}
   #mpInvList .fr-row b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
   .lblrow{display:flex;align-items:center;justify-content:space-between}
@@ -1092,6 +1092,7 @@
   .seg button{border-radius:10px}
   #settingsOverlay .sheet{border-radius:30px 0 0 30px}
   #frPill,#mpPill,#acctPill,#updPill{border-radius:22px}
+  #acctPill{cursor:pointer}
   @media (min-width:480px){ #settingsOverlay .sheet{border-radius:30px} }
 
   /* ===== Bedienungshilfen (v2.72): Wisch-Hinweis + Bedienung-Seite ===== */
@@ -2602,7 +2603,7 @@ function renderDiffs(){
   };
   list.appendChild(bx);
 }
-const APP_VERSION = 'v3.01 · Beta · 2026-12-25';
+const APP_VERSION = 'v3.03 · Beta · 2026-12-28';
 (function(){                                        // X-Knopf fuer alle Such- und Tipp-Felder
   const X='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   const flds=[];
@@ -20027,13 +20028,23 @@ window.acctNudgeCheck = function(){
     if(store0('kontur.hint.acct') || store0('kontur.acct') || !store0('kontur.guest')) return;
     const facts = (typeof totalSeen==='function') ? totalSeen() : 0;
     if(facts < 25 && stats.games < 30 && stats.streak < 7) return;
-    store.set('kontur.hint.acct','1');
+    // Antwort beendet das Nachhaken (kontur.hint.acct); ohne Antwort bis zu 3 Anlaeufe, hoechstens einer pro Tag
+    const today=(typeof dsKey==='function') ? dsKey(Date.now()) : new Date().toISOString().slice(0,10);
+    const an=store.get('kontur.acctNudge')||{n:0,last:''};
+    if(an.n>=3 || an.last===today) return;
+    store.set('kontur.acctNudge',{n:an.n+1,last:today});
     const pl=$('acctPill'); pl.classList.add('show');
     clearTimeout(window.__anT); window.__anT=setTimeout(()=>pl.classList.remove('show'), 15000);
   }catch(_){}
 };
-$('acctPillGo').onclick = ()=>{ $('acctPill').classList.remove('show'); openAcct(); };
-$('acctPillNo').onclick = ()=>{ $('acctPill').classList.remove('show'); };
+$('acctPillGo').onclick = ()=>{ store.set('kontur.hint.acct','1'); $('acctPill').classList.remove('show'); openAcct(); };
+$('acctPillNo').onclick = ()=>{ store.set('kontur.hint.acct','1'); $('acctPill').classList.remove('show'); };
+$('acctPill').onclick = (e)=>{
+  if(e.target.closest('button')) return;
+  store.set('kontur.hint.acct','1');
+  $('acctPill').classList.remove('show');
+  openAcct();
+};
 })();
 
 /* ==================== WELTGLOBUS ==================== */
